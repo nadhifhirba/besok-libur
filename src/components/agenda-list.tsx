@@ -45,7 +45,7 @@ export function AgendaList({ events }: { events: EventItem[] }) {
   return (
     <ul className="agenda">
       {events.map((event) => (
-        <li {...{ key: event.id }} className="agenda-item">
+        <li key={event.id} className="agenda-item">
           <div className="row">
             <span className="row-date">
               <span className="row-day">{formatDayNumeral(event.date)}</span>

@@ -64,7 +64,7 @@ export function MonthGrid({
         {days.map((date, index) =>
           date ? (
             <button
-              {...{ key: date }}
+              key={date}
               type="button"
               className="day"
               data-has={counts.has(date)}
@@ -75,7 +75,7 @@ export function MonthGrid({
               {formatDayNumeral(date)}
             </button>
           ) : (
-            <span {...{ key: `blank-${index}` }} className="day day-blank" aria-hidden="true" />
+            <span key={`blank-${index}`} className="day day-blank" aria-hidden="true" />
           ),
         )}
       </div>

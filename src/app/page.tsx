@@ -164,7 +164,7 @@ export default function HomePage() {
         <div className="filters" role="group" aria-label="Saring kategori">
           {categoryPills.map((pill) => (
             <button
-              {...{ key: pill.key }}
+              key={pill.key}
               type="button"
               className="filter"
               aria-pressed={category === pill.key}

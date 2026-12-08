@@ -23,7 +23,7 @@ export default function SiteHeader() {
             {items.map((item) => {
               const active = pathname === item.href;
               return (
-                <li {...{ key: item.href }} className="site-nav-item">
+                <li key={item.href} className="site-nav-item">
                   <Link href={item.href} aria-current={active ? "page" : undefined} className="nav-link">
                     {item.label}
                   </Link>
