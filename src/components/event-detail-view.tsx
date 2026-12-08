@@ -53,7 +53,7 @@ export function EventDetailView({ event, related }: EventDetailViewProps) {
                 <Sparkles className="h-3.5 w-3.5 text-[#FF6B00]" />
                 BESOK_LIBUR curated pick
               </div>
-              <h1 className="text-4xl font-black tracking-tight text-zinc-50 sm:text-6xl">{event.title}</h1>
+              <h2 className="type-hero font-black tracking-tight text-zinc-50">{event.title}</h2>
               <p className="max-w-2xl text-base leading-7 text-zinc-200 sm:text-lg">{event.description}</p>
             </div>
           </div>

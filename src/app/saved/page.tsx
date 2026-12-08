@@ -21,7 +21,7 @@ export default function SavedPage() {
               <Bookmark className="h-4 w-4" />
               Tersimpan
             </div>
-            <h1 className="mt-4 text-4xl font-black tracking-tight text-zinc-50">Acara yang kamu simpan</h1>
+            <h2 className="type-title mt-4 font-black tracking-tight text-zinc-50">Acara yang kamu simpan</h2>
             <p className="mt-2 max-w-2xl text-base leading-7 text-zinc-300">
               Semua bookmark kamu ada di sini. Buka lagi nanti, bagikan ke teman, atau hapus kalau jadwalnya berubah.
             </p>

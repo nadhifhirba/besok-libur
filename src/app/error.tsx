@@ -10,7 +10,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-[#FF6B00]/30 bg-[#FF6B00]/10 text-[#FF6B00]">
           <TriangleAlert className="h-8 w-8" />
         </div>
-        <h1 className="mt-5 text-3xl font-black text-zinc-50">Ada masalah saat memuat halaman</h1>
+        <h2 className="mt-5 text-3xl font-black text-zinc-50">Ada masalah saat memuat halaman</h2>
         <p className="mt-3 text-sm leading-6 text-zinc-300">{error.message || "Terjadi error tak terduga."}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button

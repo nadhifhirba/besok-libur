@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Calendar, MapPin, Clock, ArrowUpRight, Star } from "lucide-react";
+import { Calendar, MapPin, Clock, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 
 import { useEventStore } from "@/lib/store";
+import { IconArrow, IconCalendar, IconDiamond, IconStar } from "@/components/icons";
 import { categoryPills, sortBySoonest } from "@/lib/event-utils";
 import type { EventCategory } from "@/lib/seed";
 
@@ -37,6 +38,10 @@ function formatDate(iso: string) {
 export default function HomePage() {
   const events = useEventStore((s) => s.events);
   const [category, setCategory] = useState<EventCategory | "all">("all");
+  const [email, setEmail] = useState("");
+  const [digestNote, setDigestNote] = useState("");
+  const savedIds = useEventStore((s) => s.saved);
+  const toggleSave = useEventStore((s) => s.toggleSave);
 
   const filtered = useMemo(() => {
     const list = category === "all" ? events : events.filter((e) => e.category === category);
@@ -49,7 +54,7 @@ export default function HomePage() {
   return (
     <>
       {/* ═══ MARQUEE TICKER ═══ */}
-      <div className="border-brutal-b overflow-hidden bg-[#0A0A0A] py-3">
+      <div className="border-brutal-b overflow-hidden bg-[#0A0A0A] py-3" aria-hidden="true">
         <div className="marquee-track">
           {[...events, ...events].map((e, i) => (
             <span
@@ -57,7 +62,7 @@ export default function HomePage() {
               className="mx-6 text-xs font-bold uppercase tracking-[0.2em] text-zinc-600 whitespace-nowrap"
             >
               {e.title}
-              <span className="mx-4 text-zinc-800">✦</span>
+              <IconDiamond className="mx-4 h-2.5 w-2.5 self-center text-zinc-800" />
             </span>
           ))}
         </div>
@@ -65,7 +70,7 @@ export default function HomePage() {
 
       {/* ═══ HERO POSTER ═══ */}
       {featured && (
-        <section className="hero-poster" style={{ minHeight: "70vh" }}>
+        <section className="hero-poster" aria-labelledby="hero-title" style={{ minHeight: "70vh" }}>
           {featured.imageUrl ? (
             <Image
               src={featured.imageUrl}
@@ -88,12 +93,13 @@ export default function HomePage() {
               <span className="hero-category-tag">{featured.category}</span>
 
               {/* Title — massive */}
-              <h1
+              <h2
+                id="hero-title"
                 className="text-5xl sm:text-7xl lg:text-8xl font-black leading-[0.9] tracking-tighter text-white"
                 style={{ fontFamily: "var(--font-archivo-black)" }}
               >
                 {featured.title}
-              </h1>
+              </h2>
 
               {/* Meta row */}
               <div className="flex flex-wrap items-center gap-6 text-sm text-white/70">
@@ -119,9 +125,14 @@ export default function HomePage() {
                   View Event
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
-                <button className="btn-brutal btn-brutal-outline">
-                  <Star className="h-4 w-4" />
-                  Save
+                <button
+                  type="button"
+                  onClick={() => toggleSave(featured.id)}
+                  aria-pressed={savedIds.includes(featured.id)}
+                  className="btn-brutal btn-brutal-outline"
+                >
+                  <IconStar className="h-4 w-4" />
+                  {savedIds.includes(featured.id) ? "Tersimpan" : "Simpan"}
                 </button>
               </div>
             </div>
@@ -145,22 +156,26 @@ export default function HomePage() {
       )}
 
       {/* ═══ CATEGORY STRIP — Horizontal Scroll ═══ */}
-      <section className="border-brutal-b py-6">
+      <section className="border-brutal-b py-6" aria-label="Filter kategori acara">
         <div className="px-6 mb-3">
-          <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-zinc-600">
-            Filter by vibe
+          <span className="type-meta font-bold uppercase tracking-[0.3em] text-zinc-600">
+            Saring kategori
           </span>
         </div>
         <div className="scroll-strip px-6">
           <button
+            type="button"
             onClick={() => setCategory("all")}
+            aria-pressed={category === "all"}
             className={`scroll-pill ${category === "all" ? "active" : ""}`}
           >
-            All
+            Semua
           </button>
           {categoryPills.map((cat) => (
             <button
+              type="button"
               key={cat.key}
+              aria-pressed={category === cat.key}
               onClick={() => setCategory(cat.key as EventCategory)}
               className={`scroll-pill ${category === cat.key ? "active" : ""}`}
               style={category === cat.key ? { borderColor: categoryAccents[cat.key as EventCategory], background: categoryAccents[cat.key as EventCategory] } : undefined}
@@ -193,6 +208,7 @@ export default function HomePage() {
               NO EVENTS FOUND
             </p>
             <button
+              type="button"
               onClick={() => setCategory("all")}
               className="mt-4 text-sm font-bold text-zinc-400 hover:text-white transition-colors"
             >
@@ -284,25 +300,45 @@ export default function HomePage() {
       </section>
 
       {/* ═══ NEWSLETTER CTA — brutalist ═══ */}
-      <section className="mx-6 border-2 border-zinc-800 p-8 sm:p-12">
+      <section className="mx-6 border-2 border-zinc-800 p-8 sm:p-12" aria-labelledby="digest-title">
         <div className="mx-auto max-w-2xl space-y-6 text-center">
-          <h3
+          <h2
+            id="digest-title"
             className="text-3xl font-black tracking-tighter sm:text-4xl"
             style={{ fontFamily: "var(--font-archivo-black)" }}
           >
-            NEVER MISS A WEEKEND
-          </h3>
-          <p className="text-sm text-zinc-500 max-w-md mx-auto">
-            Jakarta&apos;s best events. Every Friday. No spam. Just the good stuff.
+            JANGAN LEWATKAN AKHIR PEKAN
+          </h2>
+          <p className="type-lede text-zinc-500 max-w-md mx-auto">
+            Rangkuman acara Jakarta tiap Jumat. Tanpa spam, tanpa algoritma.
           </p>
-          <div className="flex gap-3 max-w-sm mx-auto">
+          <form
+            className="flex gap-3 max-w-sm mx-auto"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!email.trim()) return;
+              window.localStorage.setItem("besok-libur-digest", email.trim());
+              setDigestNote("Email tersimpan di peramban ini. Pengiriman belum tersambung.");
+              setEmail("");
+            }}
+          >
+            <label htmlFor="digest-email" className="sr-only">Alamat email untuk rangkuman</label>
             <input
+              id="digest-email"
+              name="email"
               type="email"
-              placeholder="your@email.com"
-              className="flex-1 border-2 border-zinc-800 bg-transparent px-4 py-3 text-sm text-white placeholder:text-zinc-700 focus:border-white focus:outline-none transition-colors"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              aria-describedby="digest-note"
+              className="field-brutal flex-1"
             />
-            <button className="btn-brutal flex-shrink-0 text-xs">Subscribe</button>
-          </div>
+            <button type="submit" className="btn-brutal flex-shrink-0 text-xs">Kirim</button>
+          </form>
+          <p id="digest-note" role="status" aria-live="polite" className="type-meta text-zinc-600">
+            {digestNote || "Belum ada rangkuman yang dikirim."}
+          </p>
         </div>
       </section>
 

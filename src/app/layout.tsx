@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Archivo_Black, DM_Sans } from "next/font/google";
-import Link from "next/link";
 
 import "./globals.css";
+import SiteHeader from "@/components/site-header";
 
 const archivoBlack = Archivo_Black({
   subsets: ["latin"],
@@ -19,54 +19,33 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "BESOK_LIBUR — Jakarta Event Discovery",
-  description: "Brutalist event discovery for Jakarta's underground.",
+  title: "BESOK_LIBUR — Agenda akhir pekan Jakarta",
+  description: "Kurasi acara Jakarta untuk akhir pekan: musik, seni, makanan, dan olahraga.",
   openGraph: {
     title: "BESOK_LIBUR",
-    description: "Jakarta events. No algorithms. Just good curation.",
+    description: "Kurasi acara Jakarta, tanpa algoritma.",
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#000000",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="id" className="dark" suppressHydrationWarning>
       <body className={`${archivoBlack.variable} ${dmSans.variable} bg-black text-white antialiased`}>
-        {/* CRT Scanline */}
+        <a className="skip-link" href="#main">Lewati ke konten utama</a>
         <div className="crt-overlay" aria-hidden="true" />
 
-        {/* Brutalist Header */}
-        <header className="sticky top-0 z-50 border-brutal-b bg-black/95 backdrop-blur-xl">
-          <div className="flex items-center justify-between px-6 py-4">
-            <Link href="/" className="flex items-center gap-3 no-underline">
-              <span
-                className="text-2xl font-black tracking-tighter text-white"
-                style={{ fontFamily: "var(--font-archivo-black)" }}
-              >
-                BESOK_
-                <span className="text-zinc-700">LIBUR</span>
-              </span>
-            </Link>
+        <SiteHeader />
 
-            <nav className="flex items-center gap-6">
-              <Link
-                href="/saved"
-                className="text-xs font-bold uppercase tracking-[0.15em] text-zinc-500 transition-colors hover:text-white"
-              >
-                Saved
-              </Link>
-              <Link
-                href="/add"
-                className="btn-brutal text-xs"
-              >
-                + Add Event
-              </Link>
-            </nav>
-          </div>
-        </header>
+        <main id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
 
-        {children}
-
-        {/* Footer */}
         <footer className="border-brutal-t mt-24 px-6 py-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <span
@@ -76,7 +55,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
               BESOK_LIBUR
             </span>
             <span className="text-xs text-zinc-700">
-              Jakarta event discovery. Curated by humans.
+              Agenda akhir pekan Jakarta, dikurasi manual.
             </span>
           </div>
         </footer>
