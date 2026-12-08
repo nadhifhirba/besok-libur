@@ -177,7 +177,7 @@ export const seedEvents: EventItem[] = [
     category: "nightlife",
     price: "Rp65.000",
     imageUrl:
-      "https://images.unsplash.com/photo-1501386761578-b2c0a1e1ef6f?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1200&q=80",
     organizer: "Rossi Live Series",
     link: "https://www.instagram.com/rossimusikfatmawati/",
     createdAt: "2026-04-16T18:45:00.000Z",
