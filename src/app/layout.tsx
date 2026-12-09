@@ -1,47 +1,47 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Besley, Public_Sans } from "next/font/google";
+import { DM_Serif_Display, Inter_Tight } from "next/font/google";
 
 import "./globals.css";
 import SiteHeader from "@/components/site-header";
 
-const besley = Besley({
+const dmSerif = DM_Serif_Display({
   subsets: ["latin"],
-  weight: ["700"],
-  variable: "--font-besley",
+  weight: "400",
+  variable: "--font-dm-serif",
   display: "swap",
 });
 
-const publicSans = Public_Sans({
+const interTight = Inter_Tight({
   subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-public",
+  weight: ["400", "500", "700"],
+  variable: "--font-inter-tight",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Besok Libur, agenda akhir pekan Jakarta",
-    template: "%s · Besok Libur",
+    default: "Tanggalan, apakah besok libur?",
+    template: "%s · Tanggalan",
   },
   description:
-    "Kalender acara Jakarta: satu halaman untuk satu tanggal, berisi musik, kuliner, seni, dan olahraga akhir pekan.",
+    "Tanggalan menjawab satu hal: besok libur atau masuk. Kalender tanggal merah, pasaran Jawa, dan acara akhir pekan Jakarta.",
   openGraph: {
-    title: "Besok Libur",
-    description: "Satu tanggal, satu halaman acara Jakarta.",
+    title: "Tanggalan",
+    description: "Besok libur atau masuk? Kalender tanggal merah dan acara akhir pekan Jakarta.",
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f7f3eb",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="id" className={`${besley.variable} ${publicSans.variable}`}>
+    <html lang="id" className={`${dmSerif.variable} ${interTight.variable}`}>
       <body>
         <a className="skip-link" href="#main">
           Lewati ke konten utama
@@ -56,9 +56,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <footer className="site-footer">
           <div className="shell site-footer-inner">
             <Link href="/" className="wordmark">
-              Besok Libur
+              Tanggalan<span className="wordmark-dot" aria-hidden="true" />
             </Link>
-            <span>Agenda akhir pekan Jakarta, dikurasi manual.</span>
+            <span>Tanggal merah mengikuti SKB 3 Menteri 2026. Acara dikurasi manual.</span>
             <Link href="/saved" className="btn-text">
               Acara tersimpan
             </Link>

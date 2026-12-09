@@ -8,7 +8,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
       <div className="notice-page">
         <h1>Halaman gagal dimuat</h1>
         <p>
-          Ada gangguan saat mengambil data acara. Coba lagi; kalau tetap gagal, kembali ke agenda dan buka
+          Ada gangguan saat mengambil data acara. Coba lagi; kalau tetap gagal, kembali ke kalender dan buka
           ulang acaranya.
         </p>
         <p className="detail-note">{error.message}</p>
@@ -17,7 +17,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
             Coba lagi
           </button>
           <Link className="btn btn-line" href="/">
-            Kembali ke agenda
+            Kembali ke kalender
           </Link>
         </div>
       </div>

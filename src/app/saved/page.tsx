@@ -1,53 +1,73 @@
 "use client";
 
+import { useMemo } from "react";
 import Link from "next/link";
 
 import { AgendaList } from "@/components/agenda-list";
-import { SheetHead, TornEdge } from "@/components/sheet";
+import { MonthGrid, TearStrip } from "@/components/sheet";
 import { useEventStore } from "@/lib/store";
-import { sortBySoonest } from "@/lib/event-utils";
+import { useMounted, useToday } from "@/lib/today";
+import { buildMonthCells, monthNames, sortBySoonest } from "@/lib/event-utils";
+import type { EventItem } from "@/lib/seed";
 
 export default function SavedPage() {
   const events = useEventStore((state) => state.events);
   const savedIds = useEventStore((state) => state.saved);
-  const savedEvents = sortBySoonest(events.filter((event) => savedIds.includes(event.id)));
+  const mounted = useMounted();
+  const today = useToday();
+  const savedEvents = useMemo(
+    () => (mounted ? sortBySoonest(events.filter((event) => savedIds.includes(event.id))) : []),
+    [events, savedIds, mounted],
+  );
+
+  const monthKey = (savedEvents[0]?.date ?? today).slice(0, 7);
+  const year = Number(monthKey.slice(0, 4));
+  const monthNumber = Number(monthKey.slice(5, 7));
+  const cells = useMemo(() => buildMonthCells(year, monthNumber - 1), [year, monthNumber]);
+  const byDate = useMemo(() => {
+    const map = new Map<string, EventItem[]>();
+    for (const event of savedEvents) {
+      if (!event.date.startsWith(monthKey)) continue;
+      map.set(event.date, [...(map.get(event.date) ?? []), event]);
+    }
+    return map;
+  }, [savedEvents, monthKey]);
 
   return (
     <>
-      <section className="wall">
-        <div className="shell">
-          <article className="sheet rise">
-            <div className="binding" aria-hidden="true" />
-            <SheetHead left="Tersimpan" right="Di peramban ini" />
-
-            <div className="sheet-body">
-              <div className="date-block">
-                <span className="cal-day">{savedEvents.length}</span>
-                <div className="cal-when">
-                  <span className="cal-weekday">acara</span>
-                  <span className="cal-count">tersimpan</span>
-                </div>
-              </div>
-
-              <div className="pick">
-                <h1 className="pick-title">Acara yang kamu simpan</h1>
-                <p className="pick-desc">
-                  Buka lagi nanti, bagikan ke teman, atau hapus kalau jadwalnya ternyata berubah.
-                </p>
-                <div className="pick-actions">
-                  <Link className="btn" href="/">
-                    Cari acara lain
-                  </Link>
-                </div>
+      <section className="shell leaf-saved">
+        <article className="leaf">
+          <TearStrip title="Tersimpan" sub={`${savedEvents.length} acara`} />
+          <div className="leaf-body">
+            <div className="leaf-date">
+              <MonthGrid
+                cells={cells}
+                byDate={byDate}
+                selected={null}
+                today={today}
+                label={`Tanggal acara tersimpan, ${monthNames[monthNumber - 1]} ${year}`}
+                mini
+              />
+              <p className="mini-caption">
+                {monthNames[monthNumber - 1]} {year}. Titik hitam menandai tanggal acara yang kamu simpan.
+              </p>
+            </div>
+            <div className="pick">
+              <h1 className="pick-title">Acara yang kamu simpan</h1>
+              <p className="pick-desc">
+                Tersimpan di peramban ini saja. Hapus kalau jadwalnya berubah.
+              </p>
+              <div className="pick-actions">
+                <Link className="btn" href="/">
+                  Cari acara lain
+                </Link>
               </div>
             </div>
-
-            <TornEdge />
-          </article>
-        </div>
+          </div>
+        </article>
       </section>
 
-      <section className="shell section" aria-labelledby="saved-title">
+      <section className="shell section" aria-label="Daftar acara tersimpan">
         {savedEvents.length > 0 ? (
           <>
             <div className="section-head">
@@ -61,16 +81,10 @@ export default function SavedPage() {
             <AgendaList events={savedEvents} />
           </>
         ) : (
-          <div className="empty">
-            <h2 className="section-title">Belum ada yang disimpan</h2>
-            <p>
-              Tombol simpan ada di tiap baris agenda dan di halaman acara. Yang kamu simpan tetap ada di
-              peramban ini, jadi aman ditutup.
-            </p>
-            <Link className="btn" href="/">
-              Lihat agenda
-            </Link>
-          </div>
+          <p className="empty-note">
+            Tombol simpan ada di tiap baris agenda dan di halaman acara. Yang kamu simpan tetap ada di peramban ini,
+            jadi aman ditutup.
+          </p>
         )}
       </section>
     </>

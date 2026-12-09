@@ -1,64 +1,93 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { AgendaList, SaveButton } from "@/components/agenda-list";
-import { DateBlock, MonthGrid, SheetHead, TornEdge } from "@/components/sheet";
+import { AgendaList } from "@/components/agenda-list";
+import { MonthGrid, TearStrip } from "@/components/sheet";
 import { useEventStore } from "@/lib/store";
+import { useToday } from "@/lib/today";
+import {
+  addDays,
+  daysBetween,
+  holidays,
+  nextHoliday,
+  nextOffDay,
+  offInfo,
+  offRun,
+  pasaran,
+} from "@/lib/holidays";
 import {
   buildMonthCells,
   categoryPills,
   formatCategory,
   formatDayNumeral,
-  formatEventTime,
-  formatMonthYear,
-  formatPrice,
-  shortPlace,
+  formatLongDate,
+  formatWeekday,
+  monthNames,
   sortBySoonest,
 } from "@/lib/event-utils";
-import type { EventCategory } from "@/lib/seed";
+import type { EventCategory, EventItem } from "@/lib/seed";
+
+function monthLabelOf(key: string) {
+  const [year, month] = key.split("-").map(Number);
+  return { name: monthNames[month - 1], year };
+}
 
 export default function HomePage() {
   const events = useEventStore((state) => state.events);
+  const today = useToday();
   const [category, setCategory] = useState<EventCategory | "all">("all");
   const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const [monthPick, setMonthPick] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [digestNote, setDigestNote] = useState("");
+
+  const months = useMemo(() => [...new Set(events.map((event) => event.date.slice(0, 7)))].sort(), [events]);
+  const fallbackMonth = months.includes(today.slice(0, 7)) ? today.slice(0, 7) : (months[0] ?? today.slice(0, 7));
+  const month = monthPick && months.includes(monthPick) ? monthPick : fallbackMonth;
+  const monthIndex = months.indexOf(month);
+  const [year, monthNumber] = month.split("-").map(Number);
+  const cells = useMemo(() => buildMonthCells(year, monthNumber - 1), [year, monthNumber]);
 
   const sorted = useMemo(() => sortBySoonest(events), [events]);
   const pool = useMemo(
     () => (category === "all" ? sorted : sorted.filter((event) => event.category === category)),
     [sorted, category],
   );
-  const list = useMemo(
-    () => (pickedDate ? pool.filter((event) => event.date === pickedDate) : pool),
-    [pool, pickedDate],
-  );
+  const monthPool = useMemo(() => pool.filter((event) => event.date.startsWith(month)), [pool, month]);
+  const list = pickedDate ? pool.filter((event) => event.date === pickedDate) : monthPool;
 
-  const counts = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const event of pool) map.set(event.date, (map.get(event.date) ?? 0) + 1);
+  const byDate = useMemo(() => {
+    const map = new Map<string, EventItem[]>();
+    for (const event of monthPool) map.set(event.date, [...(map.get(event.date) ?? []), event]);
     return map;
-  }, [pool]);
+  }, [monthPool]);
 
-  const anchor = sorted[0]?.date ?? null;
-  const days = useMemo(() => {
-    if (!anchor) return [];
-    const start = new Date(`${anchor}T00:00:00`);
-    return buildMonthCells(start.getFullYear(), start.getMonth());
-  }, [anchor]);
+  const tomorrow = addDays(today, 1);
+  const tomorrowInfo = offInfo(tomorrow);
+  const nextOff = nextOffDay(tomorrowInfo.off ? addDays(offRun(tomorrow).end, 1) : tomorrow);
+  const nextOffRun = nextOff ? offRun(nextOff) : null;
+  const nextRed = nextHoliday(today);
+  const nextRedRun = nextRed ? offRun(nextRed) : null;
 
-  const heroDate = pickedDate ?? list[0]?.date ?? null;
-  const heroEvent = heroDate ? (list.find((event) => event.date === heroDate) ?? null) : null;
-  const dayCount = heroDate ? (counts.get(heroDate) ?? 0) : 0;
+  const current = monthLabelOf(month);
+  const prevLabel = monthIndex > 0 ? monthLabelOf(months[monthIndex - 1]) : null;
+  const nextLabel = monthIndex >= 0 && monthIndex < months.length - 1 ? monthLabelOf(months[monthIndex + 1]) : null;
 
-  const monthLabel = anchor ? formatMonthYear(anchor) : "";
   const listLabel = pickedDate
-    ? `Acara ${formatDayNumeral(pickedDate)} ${formatMonthYear(pickedDate).split(" ")[0]}`
-    : monthLabel
-      ? `Acara bulan ${monthLabel.split(" ")[0]}`
-      : "Acara";
+    ? `Acara ${formatDayNumeral(pickedDate)} ${monthNames[Number(pickedDate.slice(5, 7)) - 1]}`
+    : `Acara bulan ${current.name}`;
+
+  function changeMonth(target: string) {
+    setMonthPick(target);
+    setPickedDate(null);
+  }
+
+  function jumpTo(date: string) {
+    setMonthPick(date.slice(0, 7));
+    setPickedDate(date);
+  }
 
   function handleDigestSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -68,133 +97,176 @@ export default function HomePage() {
     setEmail("");
   }
 
+  const holidayDates = Object.keys(holidays).sort();
+
   return (
     <>
-      <section className="wall">
-        <div className="shell">
-          <article className="sheet rise">
-            <div className="binding" aria-hidden="true" />
-            <SheetHead left={heroDate ? formatMonthYear(heroDate) : monthLabel} right="Jakarta" />
-
-            <div className="sheet-body">
-              {heroDate ? (
-                <DateBlock date={heroDate} meta={`${dayCount} acara`} />
-              ) : (
-                <div className="date-block">
-                  <span className="cal-day">0</span>
-                  <div className="cal-when">
-                    <span className="cal-weekday">Belum ada acara</span>
-                  </div>
-                </div>
-              )}
-
-              <div className="pick">
-                {heroEvent ? (
-                  <>
-                    <h1 className="pick-title">{heroEvent.title}</h1>
-                    <p className="pick-desc">{heroEvent.description}</p>
-                    <dl className="facts">
-                      <div>
-                        <dt>Jam</dt>
-                        <dd>{formatEventTime(heroEvent.time)}</dd>
-                      </div>
-                      <div>
-                        <dt>Harga</dt>
-                        <dd>{formatPrice(heroEvent.price)}</dd>
-                      </div>
-                      <div>
-                        <dt>Tempat</dt>
-                        <dd>{shortPlace(heroEvent.location)}</dd>
-                      </div>
-                    </dl>
-                    <div className="pick-actions">
-                      <Link className="btn" href={`/event/${heroEvent.id}`}>
-                        Lihat acara
-                      </Link>
-                      <SaveButton id={heroEvent.id} title={heroEvent.title} withLabel />
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <h1 className="pick-title">Tanggal ini masih kosong</h1>
-                    <p className="pick-desc">
-                      Belum ada acara {category === "all" ? "" : `${formatCategory(category)} `}yang tercatat di
-                      tanggal ini. Pilih tanggal lain di kalender, atau lihat seluruh agenda.
-                    </p>
-                    <div className="pick-actions">
-                      <button type="button" className="btn" onClick={() => setPickedDate(null)}>
-                        Lihat semua acara
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
+      <section className="shell answer" aria-labelledby="answer-title">
+        <h1 id="answer-title" className="answer-title">
+          Besok {formatWeekday(tomorrow)}.
+          <span className="answer-verdict">{tomorrowInfo.off ? "Libur." : "Masuk."}</span>
+        </h1>
+        <dl className="answer-facts">
+          {tomorrowInfo.off ? (
+            <div>
+              <dt>Alasannya</dt>
+              <dd>{tomorrowInfo.reason}</dd>
             </div>
-
-            <div className="sheet-foot">
-              <MonthGrid
-                days={days}
-                counts={counts}
-                selected={pickedDate}
-                label={`Kalender ${monthLabel}`}
-                onSelect={(date) => setPickedDate((current) => (current === date ? null : date))}
-              />
+          ) : null}
+          {nextOff && nextOffRun ? (
+            <div>
+              <dt>Libur berikutnya</dt>
+              <dd>
+                {formatLongDate(nextOff)}
+                {nextOffRun.length > 1 ? `, ${nextOffRun.length} hari berturut-turut` : ""}
+              </dd>
             </div>
-
-            <TornEdge />
-          </article>
-        </div>
+          ) : null}
+          {nextRed && nextRedRun ? (
+            <div>
+              <dt>Tanggal merah berikutnya</dt>
+              <dd>
+                {holidays[nextRed].name}, {formatLongDate(nextRed)}. {daysBetween(today, nextRed)} hari lagi
+                {nextRedRun.length > 1 ? `, libur panjang ${nextRedRun.length} hari` : ""}
+              </dd>
+            </div>
+          ) : null}
+        </dl>
       </section>
 
-      <section className="shell section" aria-labelledby="agenda-title">
-        <div className="section-head">
-          <h2 className="section-title" id="agenda-title">
-            {listLabel}
-          </h2>
-          <div className="section-aside">
-            <span>{list.length} acara</span>
-            {pickedDate ? (
-              <button type="button" className="btn-text" onClick={() => setPickedDate(null)}>
-                Semua tanggal
-              </button>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="filters" role="group" aria-label="Saring kategori">
-          {categoryPills.map((pill) => (
+      <section className="shell leaf" aria-labelledby="month-title">
+        <TearStrip title={current.name} sub={String(current.year)}>
+          <div className="tear-nav">
             <button
-              key={pill.key}
               type="button"
-              className="filter"
-              aria-pressed={category === pill.key}
-              onClick={() => setCategory(pill.key)}
+              className="tear-btn"
+              disabled={!prevLabel}
+              aria-label={prevLabel ? `Kembali ke ${prevLabel.name} ${prevLabel.year}` : "Tidak ada bulan sebelumnya"}
+              onClick={() => prevLabel && changeMonth(months[monthIndex - 1])}
             >
-              {pill.label}
+              <ChevronLeft aria-hidden="true" size={20} />
+              {prevLabel ? <span>{prevLabel.name}</span> : null}
             </button>
-          ))}
-        </div>
-
-        {list.length > 0 ? (
-          <AgendaList events={list} />
-        ) : (
-          <div className="empty">
-            <p>
-              Belum ada acara {category === "all" ? "" : `${formatCategory(category)} `}di tanggal yang dipilih.
-              Coba tanggal lain atau tampilkan seluruh agenda bulan ini.
-            </p>
-            <button type="button" className="btn btn-line" onClick={() => setPickedDate(null)}>
-              Tampilkan semua tanggal
+            <button
+              type="button"
+              className="tear-btn"
+              disabled={!nextLabel}
+              aria-label={nextLabel ? `Sobek ke ${nextLabel.name} ${nextLabel.year}` : "Tidak ada bulan berikutnya"}
+              onClick={() => nextLabel && changeMonth(months[monthIndex + 1])}
+            >
+              {nextLabel ? <span>{nextLabel.name}</span> : null}
+              <ChevronRight aria-hidden="true" size={20} />
             </button>
           </div>
-        )}
+        </TearStrip>
+
+        <div className="leaf-grid" key={month}>
+          <MonthGrid
+            cells={cells}
+            byDate={byDate}
+            selected={pickedDate}
+            today={today}
+            label={`Kalender ${current.name} ${current.year}`}
+            onSelect={(date) => setPickedDate((currentDate) => (currentDate === date ? null : date))}
+          />
+        </div>
+
+        <p className="day-brief" role="status" aria-live="polite">
+          {pickedDate ? (
+            <>
+              <strong>{formatLongDate(pickedDate)}</strong>
+              <span>
+                Pasaran {pasaran(pickedDate)}. {offInfo(pickedDate).off ? offInfo(pickedDate).reason : "Hari kerja."}
+              </span>
+              <button type="button" className="btn-text" onClick={() => setPickedDate(null)}>
+                Lepas pilihan
+              </button>
+            </>
+          ) : (
+            <span>Pilih tanggal untuk melihat acaranya. Angka hijau di tiap kotak adalah pasaran.</span>
+          )}
+        </p>
+      </section>
+
+      <section className="shell section split" aria-labelledby="agenda-title">
+        <div>
+          <div className="section-head">
+            <h2 className="section-title" id="agenda-title">
+              {listLabel}
+            </h2>
+            <div className="section-aside">
+              <span>{list.length} acara</span>
+              {pickedDate ? (
+                <button type="button" className="btn-text" onClick={() => setPickedDate(null)}>
+                  Semua tanggal
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="filters" role="group" aria-label="Saring kategori">
+            {categoryPills.map((pill) => (
+              <button
+                key={pill.key}
+                type="button"
+                className="filter"
+                aria-pressed={category === pill.key}
+                onClick={() => setCategory(pill.key)}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+
+          {list.length > 0 ? (
+            <AgendaList events={list} />
+          ) : (
+            <div className="empty">
+              <p>
+                Belum ada acara {category === "all" ? "" : `${formatCategory(category)} `}di{" "}
+                {pickedDate ? "tanggal yang dipilih" : `bulan ${current.name}`}. Coba tanggal lain atau tampilkan seluruh
+                bulan.
+              </p>
+              <button type="button" className="btn btn-line" onClick={() => setPickedDate(null)}>
+                Tampilkan seluruh bulan
+              </button>
+            </div>
+          )}
+        </div>
+
+        <aside className="reds" aria-labelledby="reds-title">
+          <h2 className="reds-head" id="reds-title">
+            Tanggal merah
+          </h2>
+          <ul>
+            {holidayDates.map((date) => {
+              const run = offRun(date);
+              return (
+                <li key={date}>
+                  <button type="button" className="reds-row" onClick={() => jumpTo(date)}>
+                    <span className="reds-day">{formatDayNumeral(date)}</span>
+                    <span className="reds-text">
+                      <strong>{holidays[date].name}</strong>
+                      <span>
+                        {formatWeekday(date)} {pasaran(date)}
+                        {run.length > 2 ? `, libur ${run.length} hari` : ""}
+                      </span>
+                    </span>
+                    <span className="reds-month">{monthNames[Number(date.slice(5, 7)) - 1].slice(0, 3)}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="reds-foot">Sabtu dan Minggu tidak dicantumkan. Sumber: SKB 3 Menteri tahun 2026.</p>
+        </aside>
       </section>
 
       <section className="band" aria-labelledby="digest-title">
         <div className="shell band-grid">
           <div>
-            <h2 id="digest-title">Rangkuman tiap Jumat</h2>
-            <p>Satu email berisi acara akhir pekan Jakarta. Tanpa spam, tanpa algoritma.</p>
+            <h2 id="digest-title">Lembar baru tiap Kamis sore</h2>
+            <p>Satu email: libur dan acara akhir pekan Jakarta, supaya Jumat sudah punya rencana.</p>
           </div>
           <form className="digest-form" onSubmit={handleDigestSubmit}>
             <label htmlFor="digest-email">Alamat email</label>

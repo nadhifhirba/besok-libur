@@ -27,7 +27,7 @@ export const seedEvents: EventItem[] = [
     title: "Pasar Musik M Bloc",
     description:
       "Malam vinyl, panggung akustik, dan bazar merch lokal di koridor M Bloc Space. Cocok buat kamu yang cari musik live tanpa harus ribet.",
-    date: "2026-05-02",
+    date: "2026-12-12",
     time: "19:00",
     location: "M Bloc Space, Blok M, Jakarta Selatan",
     category: "music",
@@ -43,7 +43,7 @@ export const seedEvents: EventItem[] = [
     title: "Sunday Brunch at Pasar Santa",
     description:
       "Brunch santai, pastry hangat, dan kopi spesial dari tenant favorit Pasar Santa. Datang pagi sebelum antrean memanjang.",
-    date: "2026-05-03",
+    date: "2026-12-13",
     time: "10:00",
     location: "Pasar Santa, Kebayoran Baru, Jakarta Selatan",
     category: "food",
@@ -59,7 +59,7 @@ export const seedEvents: EventItem[] = [
     title: "Skate Night GBK",
     description:
       "Sesi skate malam di area GBK dengan lampu kota, musik funk, dan komunitas yang selalu bikin semangat. Bebas untuk all-level.",
-    date: "2026-05-02",
+    date: "2026-12-12",
     time: "20:30",
     location: "GBK Skate Park, Gelora Bung Karno, Jakarta Pusat",
     category: "sports",
@@ -75,7 +75,7 @@ export const seedEvents: EventItem[] = [
     title: "Art Walk TIM",
     description:
       "Jelajah galeri, instalasi visual, dan obrolan singkat bareng kurator di Taman Ismail Marzuki. Pas buat weekend yang lebih tenang.",
-    date: "2026-05-03",
+    date: "2026-12-13",
     time: "15:30",
     location: "Taman Ismail Marzuki, Cikini, Jakarta Pusat",
     category: "art",
@@ -91,7 +91,7 @@ export const seedEvents: EventItem[] = [
     title: "Family Cinema di Setu Babakan",
     description:
       "Nonton film keluarga di ruang terbuka sambil piknik kecil di tepi danau budaya Betawi. Ada zona bermain anak dan camilan tradisional.",
-    date: "2026-05-10",
+    date: "2026-12-20",
     time: "18:00",
     location: "Setu Babakan, Jagakarsa, Jakarta Selatan",
     category: "family",
@@ -107,7 +107,7 @@ export const seedEvents: EventItem[] = [
     title: "Sunset Jazz Kota Tua",
     description:
       "Jazz set santai saat matahari turun di Kota Tua. Ada pop-up food stall, vibes retro, dan spot foto yang selalu ramai.",
-    date: "2026-05-09",
+    date: "2026-12-19",
     time: "17:00",
     location: "Kota Tua Jakarta, Taman Fatahillah",
     category: "music",
@@ -123,7 +123,7 @@ export const seedEvents: EventItem[] = [
     title: "Run & Coffee CFD Sudirman",
     description:
       "Lari pagi 5K di Car Free Day lalu ngopi bareng komunitas. Rute ringan, pace santai, dan cocok buat yang baru mulai rutin olahraga.",
-    date: "2026-05-10",
+    date: "2027-01-03",
     time: "06:30",
     location: "Bundaran HI - Sudirman, Jakarta Pusat",
     category: "sports",
@@ -139,7 +139,7 @@ export const seedEvents: EventItem[] = [
     title: "Night Market Rasa di Pos Bloc",
     description:
       "Deretan makanan jalanan, minuman manis, dan DJ set mellow di halaman Pos Bloc. Tempat yang pas buat cari makan malam dadakan.",
-    date: "2026-05-16",
+    date: "2026-12-26",
     time: "18:30",
     location: "Pos Bloc Jakarta, Pasar Baru, Jakarta Pusat",
     category: "food",
@@ -155,7 +155,7 @@ export const seedEvents: EventItem[] = [
     title: "Kids Lab Minggu Ceria",
     description:
       "Workshop sains interaktif untuk anak-anak dengan eksperimen sederhana, cerita, dan permainan edukatif yang tetap seru untuk keluarga.",
-    date: "2026-05-17",
+    date: "2026-12-27",
     time: "09:00",
     location: "KidZania Jakarta, Pacific Place",
     category: "family",
@@ -171,7 +171,7 @@ export const seedEvents: EventItem[] = [
     title: "Indie Night Rossi Musik",
     description:
       "Band-band indie lokal tampil bergantian di panggung kecil yang intim. Suasana padat, dekat, dan sering jadi tempat nemu band baru.",
-    date: "2026-05-17",
+    date: "2026-12-25",
     time: "20:00",
     location: "Rossi Musik Fatmawati, Jakarta Selatan",
     category: "nightlife",
@@ -187,7 +187,7 @@ export const seedEvents: EventItem[] = [
     title: "Workshop Keramik di Dia.Lo.Gue",
     description:
       "Sesi membuat mug dan piring kecil bersama perupa lokal di ruang seni Kemang. Pulang membawa karya sendiri yang langsung dibakar studio.",
-    date: "2026-05-24",
+    date: "2026-12-05",
     time: "13:00",
     location: "Dia.Lo.Gue Artspace, Kemang, Jakarta Selatan",
     category: "art",
@@ -203,7 +203,7 @@ export const seedEvents: EventItem[] = [
     title: "Neon Friday di Lucy in the Sky",
     description:
       "DJ set electro, lighting neon, dan crowd yang siap lanjut malam. Rooftop energy yang pas buat penutup minggu kerja.",
-    date: "2026-05-23",
+    date: "2027-01-01",
     time: "21:00",
     location: "Lucy in the Sky, SCBD, Jakarta Selatan",
     category: "nightlife",

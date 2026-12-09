@@ -1,19 +1,21 @@
 "use client";
 
-import Image from "next/image";
+import { useMemo } from "react";
 import Link from "next/link";
 
 import { AgendaList, SaveButton } from "@/components/agenda-list";
-import { DateBlock, SheetHead, TornEdge } from "@/components/sheet";
+import { DateBlock, MonthGrid, TearStrip } from "@/components/sheet";
+import { useEventStore } from "@/lib/store";
+import { useToday } from "@/lib/today";
 import type { EventItem } from "@/lib/seed";
 import {
+  buildMonthCells,
   buildWhatsAppShareText,
   formatCategory,
   formatEventDate,
   formatEventTime,
   formatMonthYear,
   formatPrice,
-  shortPlace,
 } from "@/lib/event-utils";
 
 type EventDetailViewProps = {
@@ -22,88 +24,86 @@ type EventDetailViewProps = {
 };
 
 export function EventDetailView({ event, related }: EventDetailViewProps) {
+  const today = useToday();
+  const allEvents = useEventStore((state) => state.events);
   const waLink = `https://wa.me/?text=${encodeURIComponent(buildWhatsAppShareText(event))}`;
+  const past = event.date < today;
+
+  const year = Number(event.date.slice(0, 4));
+  const monthNumber = Number(event.date.slice(5, 7));
+  const cells = useMemo(() => buildMonthCells(year, monthNumber - 1), [year, monthNumber]);
+  const byDate = useMemo(() => {
+    const map = new Map<string, EventItem[]>();
+    for (const item of allEvents) {
+      if (!item.date.startsWith(event.date.slice(0, 7))) continue;
+      map.set(item.date, [...(map.get(item.date) ?? []), item]);
+    }
+    return map;
+  }, [allEvents, event.date]);
 
   return (
     <>
-      <section className="wall">
-        <div className="shell">
-          <Link href="/" className="crumb">
-            Semua acara
-          </Link>
+      <section className="shell">
+        <Link href="/" className="crumb">
+          Kembali ke kalender
+        </Link>
 
-          <article className="sheet rise">
-            <div className="binding" aria-hidden="true" />
-            <SheetHead left={formatMonthYear(event.date)} right={formatCategory(event.category)} />
+        <article className="leaf">
+          <TearStrip title={formatMonthYear(event.date)}>
+            <span className="tear-tag">{formatCategory(event.category)}</span>
+          </TearStrip>
 
-            <div className="sheet-body">
-              <DateBlock date={event.date} meta={formatEventTime(event.time)} />
-
-              <div className="pick">
-                <h1 className="pick-title">{event.title}</h1>
-                <p className="pick-desc">{event.description}</p>
-                <dl className="facts">
-                  <div>
-                    <dt>Tanggal</dt>
-                    <dd>{formatEventDate(event.date)}</dd>
-                  </div>
-                  <div>
-                    <dt>Harga</dt>
-                    <dd>{formatPrice(event.price)}</dd>
-                  </div>
-                  <div>
-                    <dt>Tempat</dt>
-                    <dd>{shortPlace(event.location)}</dd>
-                  </div>
-                </dl>
-                <div className="pick-actions">
-                  <a className="btn" href={event.link} target="_blank" rel="noreferrer">
-                    Buka sumber acara
-                  </a>
-                  <SaveButton id={event.id} title={event.title} withLabel />
-                  <a className="btn-text" href={waLink} target="_blank" rel="noreferrer">
-                    Bagikan ke WhatsApp
-                  </a>
-                </div>
-              </div>
+          <div className="leaf-body">
+            <div className="leaf-date">
+              <DateBlock date={event.date} note={past ? "Sudah lewat" : undefined} />
+              <MonthGrid
+                cells={cells}
+                byDate={byDate}
+                selected={event.date}
+                today={today}
+                label={`Kalender ${formatMonthYear(event.date)}`}
+                mini
+              />
             </div>
 
-            <TornEdge />
-          </article>
-        </div>
+            <div className="pick">
+              <h1 className="pick-title">{event.title}</h1>
+              <p className="pick-desc">{event.description}</p>
+              <dl className="facts">
+                <div>
+                  <dt>Tanggal</dt>
+                  <dd>{formatEventDate(event.date)}</dd>
+                </div>
+                <div>
+                  <dt>Jam</dt>
+                  <dd>{formatEventTime(event.time)}</dd>
+                </div>
+                <div>
+                  <dt>Harga</dt>
+                  <dd>{formatPrice(event.price)}</dd>
+                </div>
+                <div>
+                  <dt>Penyelenggara</dt>
+                  <dd>{event.organizer}</dd>
+                </div>
+                <div className="facts-wide">
+                  <dt>Tempat</dt>
+                  <dd>{event.location}</dd>
+                </div>
+              </dl>
+              <div className="pick-actions">
+                <a className="btn" href={event.link} target="_blank" rel="noreferrer">
+                  Situs penyelenggara
+                </a>
+                <SaveButton id={event.id} title={event.title} withLabel />
+                <a className="btn btn-line" href={waLink} target="_blank" rel="noreferrer">
+                  Bagikan lewat WhatsApp
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
       </section>
-
-      <div className="shell">
-        <figure className="detail-photo">
-          <Image
-            src={event.imageUrl}
-            alt={event.title}
-            width={1200}
-            height={800}
-            sizes="(max-width: 1180px) 100vw, 1180px"
-            priority
-          />
-        </figure>
-
-        <dl className="detail-facts">
-          <div>
-            <dt>Tanggal</dt>
-            <dd>{formatEventDate(event.date)}</dd>
-          </div>
-          <div>
-            <dt>Jam</dt>
-            <dd>{formatEventTime(event.time)}</dd>
-          </div>
-          <div>
-            <dt>Lokasi</dt>
-            <dd>{event.location}</dd>
-          </div>
-          <div>
-            <dt>Penyelenggara</dt>
-            <dd>{event.organizer}</dd>
-          </div>
-        </dl>
-      </div>
 
       {related.length > 0 ? (
         <section className="shell section" aria-labelledby="related-title">

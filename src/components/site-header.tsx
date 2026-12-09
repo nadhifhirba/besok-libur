@@ -3,19 +3,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const items = [
-  { href: "/", label: "Agenda" },
-  { href: "/saved", label: "Tersimpan" },
-];
+import { useEventStore } from "@/lib/store";
+import { useMounted } from "@/lib/today";
 
 export default function SiteHeader() {
   const pathname = usePathname();
+  const mounted = useMounted();
+  const savedCount = useEventStore((state) => state.saved.length);
+
+  const items = [
+    { href: "/", label: "Kalender" },
+    { href: "/saved", label: mounted && savedCount > 0 ? `Tersimpan (${savedCount})` : "Tersimpan" },
+  ];
 
   return (
     <header className="site-header">
       <div className="shell site-header-inner">
-        <Link href="/" className="wordmark" aria-label="Besok Libur, ke agenda">
-          Besok Libur
+        <Link href="/" className="wordmark" aria-label="Tanggalan, ke kalender">
+          Tanggalan<span className="wordmark-dot" aria-hidden="true" />
         </Link>
 
         <nav aria-label="Navigasi utama">
