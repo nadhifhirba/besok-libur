@@ -42,6 +42,15 @@ export default function HomePage() {
   const [monthPick, setMonthPick] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [digestNote, setDigestNote] = useState("");
+  const [emailTouched, setEmailTouched] = useState(false);
+  const emailTrim = email.trim();
+  const emailError = !emailTrim
+    ? "Isi alamat email dulu."
+    : emailTrim.length > 120
+      ? "Alamat email terlalu panjang, maksimal 120 karakter."
+      : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailTrim)
+        ? "Format email belum benar, contoh nama@email.com."
+        : "";
 
   const months = useMemo(() => [...new Set(events.map((event) => event.date.slice(0, 7)))].sort(), [events]);
   const fallbackMonth = months.includes(today.slice(0, 7)) ? today.slice(0, 7) : (months[0] ?? today.slice(0, 7));
@@ -91,10 +100,12 @@ export default function HomePage() {
 
   function handleDigestSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!email.trim()) return;
-    window.localStorage.setItem("besok-libur-digest", email.trim());
+    setEmailTouched(true);
+    if (emailError) return;
+    window.localStorage.setItem("besok-libur-digest", emailTrim);
     setDigestNote("Email tersimpan di peramban ini. Pengiriman belum tersambung.");
     setEmail("");
+    setEmailTouched(false);
   }
 
   const holidayDates = Object.keys(holidays).sort();
@@ -104,7 +115,7 @@ export default function HomePage() {
       <section className="shell answer" aria-labelledby="answer-title">
         <h1 id="answer-title" className="answer-title">
           Besok {formatWeekday(tomorrow)}.
-          <span className="answer-verdict">{tomorrowInfo.off ? "Libur." : "Masuk."}</span>
+          <span className="answer-verdict">{tomorrowInfo.off ? "Libur." : "Masuk\u00a0kerja."}</span>
         </h1>
         <dl className="answer-facts">
           {tomorrowInfo.off ? (
@@ -118,7 +129,7 @@ export default function HomePage() {
               <dt>Libur berikutnya</dt>
               <dd>
                 {formatLongDate(nextOff)}
-                {nextOffRun.length > 1 ? `, ${nextOffRun.length} hari berturut-turut` : ""}
+                {nextOffRun.length > 1 ? `, ${nextOffRun.length}\u00a0hari berturut-turut` : ""}
               </dd>
             </div>
           ) : null}
@@ -126,8 +137,8 @@ export default function HomePage() {
             <div>
               <dt>Tanggal merah berikutnya</dt>
               <dd>
-                {holidays[nextRed].name}, {formatLongDate(nextRed)}. {daysBetween(today, nextRed)} hari lagi
-                {nextRedRun.length > 1 ? `, libur panjang ${nextRedRun.length} hari` : ""}
+                {holidays[nextRed].name}, {formatLongDate(nextRed)}. {daysBetween(today, nextRed)}&nbsp;hari&nbsp;lagi
+                {nextRedRun.length > 1 ? `, libur panjang ${nextRedRun.length}\u00a0hari` : ""}
               </dd>
             </div>
           ) : null}
@@ -183,7 +194,10 @@ export default function HomePage() {
               </button>
             </>
           ) : (
-            <span>Pilih tanggal untuk melihat acaranya. Angka hijau di tiap kotak adalah pasaran.</span>
+            <span>
+              <strong>Hari ini, {formatLongDate(today)}.</strong> Pilih tanggal untuk melihat acaranya. Angka hijau
+              adalah pasaran.
+            </span>
           )}
         </p>
       </section>
@@ -268,7 +282,7 @@ export default function HomePage() {
             <h2 id="digest-title">Lembar baru tiap Kamis sore</h2>
             <p>Satu email: libur dan acara akhir pekan Jakarta, supaya Jumat sudah punya rencana.</p>
           </div>
-          <form className="digest-form" onSubmit={handleDigestSubmit}>
+          <form className="digest-form" onSubmit={handleDigestSubmit} noValidate>
             <label htmlFor="digest-email">Alamat email</label>
             <div className="digest-row">
               <input
@@ -279,16 +293,29 @@ export default function HomePage() {
                 autoComplete="email"
                 placeholder="nama@email.com"
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setEmailTouched(true);
+                  setDigestNote("");
+                }}
+                aria-invalid={emailTouched && Boolean(emailError)}
                 aria-describedby="digest-note"
                 className="field"
               />
-              <button type="submit" className="btn btn-invert">
-                Kirim
+              <button type="submit" className="btn btn-invert" disabled={Boolean(emailError)}>
+                Langganan
               </button>
             </div>
-            <p id="digest-note" role="status" aria-live="polite" className="band-note">
-              {digestNote || "Belum ada rangkuman yang dikirim."}
+            <p
+              id="digest-note"
+              role="status"
+              aria-live="polite"
+              className="band-note"
+              data-error={emailTouched && Boolean(emailError)}
+            >
+              {emailTouched && emailError
+                ? emailError
+                : digestNote || (emailError ? "Tombol Langganan aktif setelah email diisi." : "Siap dikirim.")}
             </p>
           </form>
         </div>

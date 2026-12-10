@@ -10,6 +10,9 @@ type EventInput = Omit<EventItem, "createdAt"> & { createdAt?: string };
 type EventStore = {
   events: EventItem[];
   saved: string[];
+  lastRemoved: string | null;
+  undoRemove: () => void;
+  dismissUndo: () => void;
   addEvent: (event: EventInput) => void;
   removeEvent: (id: string) => void;
   updateEvent: (id: string, updates: Partial<Omit<EventItem, "id" | "createdAt">>) => void;
@@ -24,6 +27,14 @@ export const useEventStore = create<EventStore>()(
     (set, get) => ({
       events: seedEvents,
       saved: [],
+      lastRemoved: null,
+      undoRemove: () =>
+        set((state) =>
+          state.lastRemoved && !state.saved.includes(state.lastRemoved)
+            ? { saved: [...state.saved, state.lastRemoved], lastRemoved: null }
+            : { lastRemoved: null },
+        ),
+      dismissUndo: () => set({ lastRemoved: null }),
       addEvent: (event) =>
         set((state) => ({
           events: [
@@ -52,8 +63,10 @@ export const useEventStore = create<EventStore>()(
         })),
       toggleSave: (id) => {
         const { saved } = get();
+        const removing = saved.includes(id);
         set({
-          saved: saved.includes(id) ? saved.filter((savedId) => savedId !== id) : [...saved, id],
+          saved: removing ? saved.filter((savedId) => savedId !== id) : [...saved, id],
+          lastRemoved: removing ? id : null,
         });
       },
       isSaved: (id) => get().saved.includes(id),

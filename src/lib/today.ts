@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-const SERVER_TODAY = "2026-12-09";
+const SERVER_TODAY = "2026-12-10";
 
 function subscribe() {
   return () => {};

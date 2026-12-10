@@ -6,7 +6,7 @@ export const categoryLabels: Record<EventCategory, string> = {
   art: "Seni",
   sports: "Olahraga",
   family: "Keluarga",
-  nightlife: "Malam",
+  nightlife: "Hiburan malam",
 };
 
 export const categoryPills: Array<{ key: EventCategory | "all"; label: string }> = [
@@ -16,7 +16,7 @@ export const categoryPills: Array<{ key: EventCategory | "all"; label: string }>
   { key: "art", label: "Seni" },
   { key: "sports", label: "Olahraga" },
   { key: "family", label: "Keluarga" },
-  { key: "nightlife", label: "Malam" },
+  { key: "nightlife", label: "Hiburan malam" },
 ];
 
 export const monthNames = [

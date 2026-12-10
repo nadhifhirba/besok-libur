@@ -37,7 +37,7 @@ export default function SavedPage() {
     <>
       <section className="shell leaf-saved">
         <article className="leaf">
-          <TearStrip title="Tersimpan" sub={`${savedEvents.length} acara`} />
+          <TearStrip title={monthNames[monthNumber - 1]} sub={String(year)} />
           <div className="leaf-body">
             <div className="leaf-date">
               <MonthGrid
@@ -53,13 +53,15 @@ export default function SavedPage() {
               </p>
             </div>
             <div className="pick">
-              <h1 className="pick-title">Acara yang kamu simpan</h1>
+              <h1 className="pick-title">Tersimpan</h1>
               <p className="pick-desc">
-                Tersimpan di peramban ini saja. Hapus kalau jadwalnya berubah.
+                {savedEvents.length > 0
+                  ? `${savedEvents.length} acara, disimpan di peramban ini saja. Lepas yang jadwalnya berubah; ada 8 detik untuk membatalkan.`
+                  : "Belum ada acara. Simpan dari daftar agenda, dan acaranya muncul di sini."}
               </p>
               <div className="pick-actions">
                 <Link className="btn" href="/">
-                  Cari acara lain
+                  Cari acara
                 </Link>
               </div>
             </div>
@@ -72,7 +74,7 @@ export default function SavedPage() {
           <>
             <div className="section-head">
               <h2 className="section-title" id="saved-title">
-                Daftar tersimpan
+                Daftar acara
               </h2>
               <div className="section-aside">
                 <span>{savedEvents.length} acara</span>
