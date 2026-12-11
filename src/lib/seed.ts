@@ -40,7 +40,7 @@ export const seedEvents: EventItem[] = [
   },
   {
     id: "sunday-brunch-pasar-santa",
-    title: "Sunday Brunch at Pasar Santa",
+    title: "Sarapan Siang Minggu di Pasar Santa",
     description:
       "Brunch santai, pastry hangat, dan kopi spesial dari tenant favorit Pasar Santa. Datang pagi sebelum antrean memanjang.",
     date: "2026-12-13",
@@ -56,7 +56,7 @@ export const seedEvents: EventItem[] = [
   },
   {
     id: "skate-night-gbk",
-    title: "Skate Night GBK",
+    title: "Malam Seluncur GBK",
     description:
       "Sesi skate malam di area GBK dengan lampu kota, musik funk, dan komunitas yang selalu bikin semangat. Bebas untuk all-level.",
     date: "2026-12-12",
@@ -72,7 +72,7 @@ export const seedEvents: EventItem[] = [
   },
   {
     id: "art-walk-tim",
-    title: "Art Walk TIM",
+    title: "Jelajah Seni Taman Ismail Marzuki",
     description:
       "Jelajah galeri, instalasi visual, dan obrolan singkat bareng kurator di Taman Ismail Marzuki. Pas buat weekend yang lebih tenang.",
     date: "2026-12-13",
@@ -88,7 +88,7 @@ export const seedEvents: EventItem[] = [
   },
   {
     id: "family-cinema-setu-babakan",
-    title: "Family Cinema di Setu Babakan",
+    title: "Bioskop Keluarga di Setu Babakan",
     description:
       "Nonton film keluarga di ruang terbuka sambil piknik kecil di tepi danau budaya Betawi. Ada zona bermain anak dan camilan tradisional.",
     date: "2026-12-20",
@@ -104,7 +104,7 @@ export const seedEvents: EventItem[] = [
   },
   {
     id: "sunset-jazz-kota-tua",
-    title: "Sunset Jazz Kota Tua",
+    title: "Jazz Senja Kota Tua",
     description:
       "Jazz set santai saat matahari turun di Kota Tua. Ada pop-up food stall, vibes retro, dan spot foto yang selalu ramai.",
     date: "2026-12-19",
@@ -120,7 +120,7 @@ export const seedEvents: EventItem[] = [
   },
   {
     id: "run-coffee-cfd-sudirman",
-    title: "Run & Coffee CFD Sudirman",
+    title: "Lari Pagi dan Ngopi di CFD Sudirman",
     description:
       "Lari pagi 5K di Car Free Day lalu ngopi bareng komunitas. Rute ringan, pace santai, dan cocok buat yang baru mulai rutin olahraga.",
     date: "2027-01-03",
@@ -136,7 +136,7 @@ export const seedEvents: EventItem[] = [
   },
   {
     id: "night-market-rasa-pos-bloc",
-    title: "Night Market Rasa di Pos Bloc",
+    title: "Pasar Malam Rasa di Pos Bloc",
     description:
       "Deretan makanan jalanan, minuman manis, dan DJ set mellow di halaman Pos Bloc. Tempat yang pas buat cari makan malam dadakan.",
     date: "2026-12-26",
@@ -152,7 +152,7 @@ export const seedEvents: EventItem[] = [
   },
   {
     id: "kids-lab-kidzania",
-    title: "Kids Lab Minggu Ceria",
+    title: "Lab Sains Anak Minggu Ceria",
     description:
       "Workshop sains interaktif untuk anak-anak dengan eksperimen sederhana, cerita, dan permainan edukatif yang tetap seru untuk keluarga.",
     date: "2026-12-27",
@@ -168,7 +168,7 @@ export const seedEvents: EventItem[] = [
   },
   {
     id: "indie-night-rossi-musik",
-    title: "Indie Night Rossi Musik",
+    title: "Malam Musik Indie di Rossi Musik",
     description:
       "Band-band indie lokal tampil bergantian di panggung kecil yang intim. Suasana padat, dekat, dan sering jadi tempat nemu band baru.",
     date: "2026-12-25",
@@ -184,7 +184,7 @@ export const seedEvents: EventItem[] = [
   },
   {
     id: "workshop-keramik-dialogue",
-    title: "Workshop Keramik di Dia.Lo.Gue",
+    title: "Lokakarya Keramik di Dia.Lo.Gue",
     description:
       "Sesi membuat mug dan piring kecil bersama perupa lokal di ruang seni Kemang. Pulang membawa karya sendiri yang langsung dibakar studio.",
     date: "2026-12-05",
@@ -200,7 +200,7 @@ export const seedEvents: EventItem[] = [
   },
   {
     id: "neon-friday-lucy-sky",
-    title: "Neon Friday di Lucy in the Sky",
+    title: "Jumat Neon di Lucy in the Sky",
     description:
       "DJ set electro, lighting neon, dan crowd yang siap lanjut malam. Rooftop energy yang pas buat penutup minggu kerja.",
     date: "2027-01-01",

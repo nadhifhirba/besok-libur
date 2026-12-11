@@ -16,6 +16,7 @@ import {
   formatEventTime,
   formatMonthYear,
   formatPrice,
+  upcomingFirst,
 } from "@/lib/event-utils";
 
 type EventDetailViewProps = {
@@ -28,6 +29,13 @@ export function EventDetailView({ event, related }: EventDetailViewProps) {
   const allEvents = useEventStore((state) => state.events);
   const waLink = `https://wa.me/?text=${encodeURIComponent(buildWhatsAppShareText(event))}`;
   const past = event.date < today;
+  const relatedList = useMemo(() => {
+    const byId = new Map(allEvents.map((item) => [item.id, item]));
+    return upcomingFirst(
+      related.map((item) => byId.get(item.id) ?? item),
+      today,
+    ).slice(0, 3);
+  }, [related, allEvents, today]);
 
   const year = Number(event.date.slice(0, 4));
   const monthNumber = Number(event.date.slice(5, 7));
@@ -105,7 +113,7 @@ export function EventDetailView({ event, related }: EventDetailViewProps) {
         </article>
       </section>
 
-      {related.length > 0 ? (
+      {relatedList.length > 0 ? (
         <section className="shell section" aria-labelledby="related-title">
           <div className="section-head">
             <h2 className="section-title" id="related-title">
@@ -117,7 +125,7 @@ export function EventDetailView({ event, related }: EventDetailViewProps) {
               </Link>
             </div>
           </div>
-          <AgendaList events={related} />
+          <AgendaList events={relatedList} />
         </section>
       ) : null}
     </>

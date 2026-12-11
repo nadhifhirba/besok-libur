@@ -20,7 +20,7 @@ export function DateBlock({ date, note }: { date: string; note?: string }) {
   const holiday = holidays[date];
   return (
     <div className="date-block">
-      <span className="cal-day" data-holiday={Boolean(holiday)}>
+      <span className="cal-day" data-holiday={Boolean(holiday) || weekdayIndex(date) === 0}>
         {formatDayNumeral(date)}
       </span>
       <div className="cal-when">
@@ -51,7 +51,9 @@ export function MonthGrid({ cells, byDate, selected, today, label, mini = false,
     <div className="month" data-mini={mini} role="group" aria-label={label}>
       <div className="month-head" aria-hidden="true">
         {weekdayHeads.map((name) => (
-          <span key={name}>{name}</span>
+          <span key={name} data-sunday={name === "Min"}>
+            {name}
+          </span>
         ))}
       </div>
       <div className="month-grid">
@@ -65,6 +67,7 @@ export function MonthGrid({ cells, byDate, selected, today, label, mini = false,
             className: "day",
             "data-weekend": index7 === 0 || index7 === 6,
             "data-holiday": Boolean(holiday),
+            "data-sunday": index7 === 0,
             "data-today": date === today,
             "data-selected": selected === date,
           };
@@ -77,7 +80,8 @@ export function MonthGrid({ cells, byDate, selected, today, label, mini = false,
               {holiday ? <span className="day-note">{holiday.name}</span> : null}
               {events.slice(0, 2).map((event) => (
                 <span key={event.id} className="day-ev">
-                  {formatEventTime(event.time).replace(" WIB", "")} {event.title}
+                  <span className="day-ev-time">{formatEventTime(event.time).replace(" WIB", "")}</span>
+                  {event.title}
                 </span>
               ))}
               {events.length > 2 ? <span className="day-more">+{events.length - 2} lagi</span> : null}

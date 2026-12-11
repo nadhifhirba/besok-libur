@@ -12,6 +12,7 @@
   --color-red: #e10600;
   --color-red-deep: #b30500;
   --color-green: #1f7a4d;
+  --color-green-deep: #145a37;
 
   --font-display: var(--font-dm-serif), "DM Serif Display", Georgia, serif;
   --font-body: var(--font-inter-tight), "Inter Tight", ui-sans-serif, system-ui, sans-serif;
@@ -560,12 +561,17 @@ button.day:hover {
 }
 
 .day-pas {
-  color: var(--color-green);
+  color: var(--color-green-deep);
   font-size: var(--text-meta);
   font-weight: 700;
 }
 
-.day[data-holiday="true"] .day-num {
+.day[data-holiday="true"] .day-num,
+.day[data-sunday="true"] .day-num {
+  color: var(--color-red);
+}
+
+.month-head span[data-sunday="true"] {
   color: var(--color-red);
 }
 
@@ -596,14 +602,19 @@ button.day:hover {
 }
 
 .day-ev {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  display: block;
   padding-left: 8px;
   border-left: 3px solid var(--color-ink);
   font-size: var(--text-meta);
   line-height: 1.25;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.day-ev-time {
+  display: block;
+  font-weight: 700;
+  color: var(--color-ink-3);
 }
 
 .day-more {
@@ -973,7 +984,7 @@ button.day:hover {
 }
 
 .cal-pasaran {
-  color: var(--color-green);
+  color: var(--color-green-deep);
   font-weight: 700;
 }
 
@@ -1268,7 +1279,8 @@ button.day:hover {
   }
 
   .day-pas {
-    font-size: 0.8125rem;
+    font-size: max(0.8125rem, 12px);
+    color: var(--color-green-deep);
   }
 
   .day-note,

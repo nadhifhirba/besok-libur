@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { EventDetailView } from "@/components/event-detail-view";
-import { formatEventDate, sortBySoonest } from "@/lib/event-utils";
+import { formatEventDate } from "@/lib/event-utils";
 import { seedEvents } from "@/lib/seed";
 
 type EventPageProps = {
@@ -34,9 +34,9 @@ export default async function EventPage({ params }: EventPageProps) {
   }
 
   const currentEvent = event;
-  const related = sortBySoonest(
-    seedEvents.filter((item) => item.id !== currentEvent.id && item.category === currentEvent.category),
-  ).slice(0, 3);
+  const related = seedEvents.filter(
+    (item) => item.id !== currentEvent.id && item.category === currentEvent.category,
+  );
 
   return <EventDetailView event={currentEvent} related={related} />;
 }

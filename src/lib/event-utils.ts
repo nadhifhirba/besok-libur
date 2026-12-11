@@ -98,6 +98,13 @@ export function sortBySoonest<T extends Pick<EventItem, "date" | "time">>(items:
   );
 }
 
+export function upcomingFirst<T extends Pick<EventItem, "date" | "time">>(items: T[], today: string) {
+  const sorted = sortBySoonest(items);
+  const upcoming = sorted.filter((item) => item.date >= today);
+  const past = sorted.filter((item) => item.date < today).reverse();
+  return [...upcoming, ...past];
+}
+
 /** Monday-first calendar cells for one month, `null` where the grid starts before day one. */
 export function buildMonthCells(year: number, monthIndex: number): Array<string | null> {
   const first = new Date(year, monthIndex, 1);

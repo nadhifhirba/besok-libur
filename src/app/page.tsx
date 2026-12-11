@@ -12,7 +12,6 @@ import {
   daysBetween,
   holidays,
   nextHoliday,
-  nextOffDay,
   offInfo,
   offRun,
   pasaran,
@@ -75,8 +74,6 @@ export default function HomePage() {
 
   const tomorrow = addDays(today, 1);
   const tomorrowInfo = offInfo(tomorrow);
-  const nextOff = nextOffDay(tomorrowInfo.off ? addDays(offRun(tomorrow).end, 1) : tomorrow);
-  const nextOffRun = nextOff ? offRun(nextOff) : null;
   const nextRed = nextHoliday(today);
   const nextRedRun = nextRed ? offRun(nextRed) : null;
 
@@ -124,21 +121,13 @@ export default function HomePage() {
               <dd>{tomorrowInfo.reason}</dd>
             </div>
           ) : null}
-          {nextOff && nextOffRun ? (
-            <div>
-              <dt>Libur berikutnya</dt>
-              <dd>
-                {formatLongDate(nextOff)}
-                {nextOffRun.length > 1 ? `, ${nextOffRun.length}\u00a0hari berturut-turut` : ""}
-              </dd>
-            </div>
-          ) : null}
           {nextRed && nextRedRun ? (
             <div>
-              <dt>Tanggal merah berikutnya</dt>
+              <dt>Libur nasional berikutnya</dt>
               <dd>
-                {holidays[nextRed].name}, {formatLongDate(nextRed)}. {daysBetween(today, nextRed)}&nbsp;hari&nbsp;lagi
-                {nextRedRun.length > 1 ? `, libur panjang ${nextRedRun.length}\u00a0hari` : ""}
+                <strong>{holidays[nextRed].name}</strong>, {formatLongDate(nextRed)}.{" "}
+                {daysBetween(today, nextRed) === 1 ? "Besok" : `${daysBetween(today, nextRed)}\u00a0hari\u00a0lagi`}
+                {nextRedRun.length > 2 ? `, libur panjang ${nextRedRun.length}\u00a0hari` : ""}.
               </dd>
             </div>
           ) : null}
@@ -302,7 +291,12 @@ export default function HomePage() {
                 aria-describedby="digest-note"
                 className="field"
               />
-              <button type="submit" className="btn btn-invert" disabled={Boolean(emailError)}>
+              <button
+                type="submit"
+                className="btn btn-invert"
+                disabled={Boolean(emailError)}
+                aria-describedby="digest-note"
+              >
                 Langganan
               </button>
             </div>
@@ -314,8 +308,11 @@ export default function HomePage() {
               data-error={emailTouched && Boolean(emailError)}
             >
               {emailTouched && emailError
-                ? emailError
-                : digestNote || (emailError ? "Tombol Langganan aktif setelah email diisi." : "Siap dikirim.")}
+                ? `${emailError} Langganan bisa ditekan setelah alamat email valid.`
+                : digestNote ||
+                  (emailError
+                    ? "Langganan bisa ditekan setelah alamat email valid, contoh nama@email.com."
+                    : "Email valid. Tekan Langganan.")}
             </p>
           </form>
         </div>
