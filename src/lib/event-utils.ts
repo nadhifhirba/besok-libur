@@ -119,11 +119,11 @@ export function buildMonthCells(year: number, monthIndex: number): Array<string 
   return cells;
 }
 
-export function buildWhatsAppShareText(event: EventItem) {
+export function buildWhatsAppShareText(event: EventItem, pageUrl: string) {
   return [
-    `Cek acara ini: ${event.title}`,
+    event.title,
     `${formatEventDate(event.date)}, ${formatEventTime(event.time)}`,
     event.location,
-    event.link,
+    pageUrl,
   ].join("\n");
 }

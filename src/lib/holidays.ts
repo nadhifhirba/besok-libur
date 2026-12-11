@@ -64,3 +64,55 @@ export function nextHoliday(after: string) {
   const dates = Object.keys(holidays).sort();
   return dates.find((date) => date > after) ?? null;
 }
+
+export type LeaveBridge = { leave: string[]; start: string; end: string; length: number };
+
+function workdaysBeside(from: string, step: 1 | -1, limit: number) {
+  const days: string[] = [];
+  let cursor = addDays(from, step);
+  while (days.length < limit && !offInfo(cursor).off) {
+    days.push(cursor);
+    cursor = addDays(cursor, step);
+  }
+  return days;
+}
+
+function spanOf(leave: string[]): LeaveBridge {
+  const sorted = [...leave].sort();
+  const first = sorted[0];
+  const last = sorted[sorted.length - 1];
+  const start = offInfo(addDays(first, -1)).off ? offRun(addDays(first, -1)).start : first;
+  const end = offInfo(addDays(last, 1)).off ? offRun(addDays(last, 1)).end : last;
+  return { leave: sorted, start, end, length: daysBetween(start, end) + 1 };
+}
+
+export function leaveBridges(today: string, maxLeave = 4) {
+  const options: LeaveBridge[] = [];
+  for (const date of Object.keys(holidays).sort()) {
+    if (date <= today) continue;
+    const run = offRun(date);
+    for (const side of [workdaysBeside(run.start, -1, maxLeave), workdaysBeside(run.end, 1, maxLeave)]) {
+      for (let take = 1; take <= side.length; take += 1) {
+        const leave = side.slice(0, take);
+        if (leave.some((day) => day <= today)) continue;
+        options.push(spanOf(leave));
+      }
+    }
+  }
+
+  const best = new Map<number, LeaveBridge>();
+  for (const option of options) {
+    const held = best.get(option.leave.length);
+    if (!held || option.length > held.length || (option.length === held.length && option.start < held.start)) {
+      best.set(option.leave.length, option);
+    }
+  }
+
+  const picked: LeaveBridge[] = [];
+  for (const count of [...best.keys()].sort((a, b) => a - b)) {
+    const option = best.get(count)!;
+    const last = picked[picked.length - 1];
+    if (!last || option.length - last.length > count - last.leave.length) picked.push(option);
+  }
+  return picked.slice(0, 3);
+}

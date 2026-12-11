@@ -34,61 +34,48 @@ export default function SavedPage() {
   }, [savedEvents, monthKey]);
 
   return (
-    <>
-      <section className="shell leaf-saved">
-        <article className="leaf">
-          <TearStrip title={monthNames[monthNumber - 1]} sub={String(year)} />
-          <div className="leaf-body">
-            <div className="leaf-date">
-              <MonthGrid
-                cells={cells}
-                byDate={byDate}
-                selected={null}
-                today={today}
-                label={`Tanggal acara tersimpan, ${monthNames[monthNumber - 1]} ${year}`}
-                mini
-              />
-              <p className="mini-caption">
-                {monthNames[monthNumber - 1]} {year}. Titik hitam menandai tanggal acara yang kamu simpan.
-              </p>
-            </div>
-            <div className="pick">
-              <h1 className="pick-title">Tersimpan</h1>
-              <p className="pick-desc">
-                {savedEvents.length > 0
-                  ? `${savedEvents.length} acara, disimpan di peramban ini saja. Lepas yang jadwalnya berubah; ada 8 detik untuk membatalkan.`
-                  : "Belum ada acara. Simpan dari daftar agenda, dan acaranya muncul di sini."}
-              </p>
-              <div className="pick-actions">
-                <Link className="btn" href="/">
-                  Cari acara
-                </Link>
+    <section className="shell leaf-saved">
+      <article className="leaf">
+        <TearStrip title={monthNames[monthNumber - 1]} sub={String(year)} heading={false} />
+        <div className="leaf-body leaf-body--saved">
+          <div className="pick">
+            <h1 className="pick-title">Tersimpan</h1>
+            <p className="pick-desc">
+              {savedEvents.length > 0
+                ? `${savedEvents.length} acara, disimpan di peramban ini saja. Lepas yang jadwalnya berubah; ada 8 detik untuk membatalkan.`
+                : "Belum ada acara. Simpan dari daftar agenda, dan acaranya muncul di sini."}
+            </p>
+            {savedEvents.length > 0 ? (
+              <div className="saved-list" aria-label="Daftar acara tersimpan" role="region">
+                <AgendaList events={savedEvents} />
               </div>
+            ) : (
+              <p className="empty-note">
+                Tombol simpan ada di tiap baris agenda dan di halaman acara. Yang kamu simpan tetap ada di peramban ini,
+                jadi aman ditutup.
+              </p>
+            )}
+            <div className="pick-actions">
+              <Link className={savedEvents.length > 0 ? "btn btn-line" : "btn"} href="/">
+                Cari acara lain
+              </Link>
             </div>
           </div>
-        </article>
-      </section>
-
-      <section className="shell section" aria-label="Daftar acara tersimpan">
-        {savedEvents.length > 0 ? (
-          <>
-            <div className="section-head">
-              <h2 className="section-title" id="saved-title">
-                Daftar acara
-              </h2>
-              <div className="section-aside">
-                <span>{savedEvents.length} acara</span>
-              </div>
-            </div>
-            <AgendaList events={savedEvents} />
-          </>
-        ) : (
-          <p className="empty-note">
-            Tombol simpan ada di tiap baris agenda dan di halaman acara. Yang kamu simpan tetap ada di peramban ini,
-            jadi aman ditutup.
-          </p>
-        )}
-      </section>
-    </>
+          <div className="leaf-date">
+            <MonthGrid
+              cells={cells}
+              byDate={byDate}
+              selected={null}
+              today={today}
+              label={`Tanggal acara tersimpan, ${monthNames[monthNumber - 1]} ${year}`}
+              mini
+            />
+            <p className="mini-caption">
+              {monthNames[monthNumber - 1]} {year}. Titik hitam menandai tanggal acara yang kamu simpan.
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
   );
 }

@@ -11,6 +11,7 @@ import {
   addDays,
   daysBetween,
   holidays,
+  leaveBridges,
   nextHoliday,
   offInfo,
   offRun,
@@ -26,7 +27,29 @@ import {
   monthNames,
   sortBySoonest,
 } from "@/lib/event-utils";
+import type { LeaveBridge } from "@/lib/holidays";
 import type { EventCategory, EventItem } from "@/lib/seed";
+
+function shortDate(date: string) {
+  return `${formatDayNumeral(date)} ${monthNames[Number(date.slice(5, 7)) - 1].slice(0, 3)}`;
+}
+
+function leaveSpan(leave: string[]) {
+  const first = leave[0];
+  const last = leave[leave.length - 1];
+  return first === last ? `${formatWeekday(first)} ${shortDate(first)}` : `${shortDate(first)} sampai ${shortDate(last)}`;
+}
+
+function scrollIntoViewIfBelow(id: string) {
+  window.requestAnimationFrame(() => {
+    const target = document.getElementById(id);
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
+    if (rect.top >= 0 && rect.top < window.innerHeight - 120) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  });
+}
 
 function monthLabelOf(key: string) {
   const [year, month] = key.split("-").map(Number);
@@ -39,6 +62,7 @@ export default function HomePage() {
   const [category, setCategory] = useState<EventCategory | "all">("all");
   const [pickedDate, setPickedDate] = useState<string | null>(null);
   const [monthPick, setMonthPick] = useState<string | null>(null);
+  const [plan, setPlan] = useState<LeaveBridge | null>(null);
   const [email, setEmail] = useState("");
   const [digestNote, setDigestNote] = useState("");
   const [emailTouched, setEmailTouched] = useState(false);
@@ -76,6 +100,7 @@ export default function HomePage() {
   const tomorrowInfo = offInfo(tomorrow);
   const nextRed = nextHoliday(today);
   const nextRedRun = nextRed ? offRun(nextRed) : null;
+  const bridges = useMemo(() => leaveBridges(today), [today]);
 
   const current = monthLabelOf(month);
   const prevLabel = monthIndex > 0 ? monthLabelOf(months[monthIndex - 1]) : null;
@@ -90,9 +115,30 @@ export default function HomePage() {
     setPickedDate(null);
   }
 
+  function pickDate(date: string) {
+    if (pickedDate === date) {
+      setPickedDate(null);
+      return;
+    }
+    setPickedDate(date);
+    scrollIntoViewIfBelow("agenda-title");
+  }
+
   function jumpTo(date: string) {
     setMonthPick(date.slice(0, 7));
     setPickedDate(date);
+    scrollIntoViewIfBelow("agenda-title");
+  }
+
+  function showBridge(option: LeaveBridge) {
+    if (plan && plan.leave.join() === option.leave.join()) {
+      setPlan(null);
+      return;
+    }
+    setPlan(option);
+    setMonthPick(option.leave[0].slice(0, 7));
+    setPickedDate(null);
+    scrollIntoViewIfBelow("month-title");
   }
 
   function handleDigestSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -167,12 +213,26 @@ export default function HomePage() {
             selected={pickedDate}
             today={today}
             label={`Kalender ${current.name} ${current.year}`}
-            onSelect={(date) => setPickedDate((currentDate) => (currentDate === date ? null : date))}
+            plan={plan}
+            onSelect={pickDate}
           />
         </div>
 
         <p className="day-brief" role="status" aria-live="polite">
-          {pickedDate ? (
+          {plan && !pickedDate ? (
+            <>
+              <strong>
+                Cuti {plan.leave.length} hari, libur {plan.length} hari
+              </strong>
+              <span>
+                Ambil cuti {leaveSpan(plan.leave)}. Libur berturut-turut dari {formatWeekday(plan.start)}{" "}
+                {shortDate(plan.start)} sampai {formatWeekday(plan.end)} {shortDate(plan.end)}.
+              </span>
+              <button type="button" className="btn-text" onClick={() => setPlan(null)}>
+                Lepas rencana
+              </button>
+            </>
+          ) : pickedDate ? (
             <>
               <strong>{formatLongDate(pickedDate)}</strong>
               <span>
@@ -261,6 +321,35 @@ export default function HomePage() {
               );
             })}
           </ul>
+          {bridges.length > 0 ? (
+            <div className="bridge" aria-labelledby="bridge-title">
+              <h3 className="bridge-head" id="bridge-title">
+                Jembatan cuti
+              </h3>
+              <p className="bridge-lede">Cuti sedikit, libur panjang. Ketuk untuk melihatnya di kalender.</p>
+              <ul>
+                {bridges.map((option) => (
+                  <li key={option.leave.join()}>
+                    <button
+                      type="button"
+                      className="bridge-row"
+                      aria-pressed={plan?.leave.join() === option.leave.join()}
+                      onClick={() => showBridge(option)}
+                    >
+                      <span className="bridge-gain">
+                        <strong>{option.length}</strong>
+                        <span>hari libur</span>
+                      </span>
+                      <span className="bridge-text">
+                        <strong>Cuti {option.leave.length} hari</strong>
+                        <span>{leaveSpan(option.leave)}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           <p className="reds-foot">Sabtu dan Minggu tidak dicantumkan. Sumber: SKB 3 Menteri tahun 2026.</p>
         </aside>
       </section>

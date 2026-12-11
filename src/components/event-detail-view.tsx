@@ -6,7 +6,7 @@ import Link from "next/link";
 import { AgendaList, SaveButton } from "@/components/agenda-list";
 import { DateBlock, MonthGrid, TearStrip } from "@/components/sheet";
 import { useEventStore } from "@/lib/store";
-import { useToday } from "@/lib/today";
+import { useMounted, useToday } from "@/lib/today";
 import type { EventItem } from "@/lib/seed";
 import {
   buildMonthCells,
@@ -27,7 +27,9 @@ type EventDetailViewProps = {
 export function EventDetailView({ event, related }: EventDetailViewProps) {
   const today = useToday();
   const allEvents = useEventStore((state) => state.events);
-  const waLink = `https://wa.me/?text=${encodeURIComponent(buildWhatsAppShareText(event))}`;
+  const mounted = useMounted();
+  const pageUrl = mounted ? `${window.location.origin}/event/${event.id}` : `/event/${event.id}`;
+  const waLink = `https://wa.me/?text=${encodeURIComponent(buildWhatsAppShareText(event, pageUrl))}`;
   const past = event.date < today;
   const relatedList = useMemo(() => {
     const byId = new Map(allEvents.map((item) => [item.id, item]));
@@ -57,7 +59,7 @@ export function EventDetailView({ event, related }: EventDetailViewProps) {
         </Link>
 
         <article className="leaf">
-          <TearStrip title={formatMonthYear(event.date)}>
+          <TearStrip title={formatMonthYear(event.date)} heading={false}>
             <span className="tear-tag">{formatCategory(event.category)}</span>
           </TearStrip>
 

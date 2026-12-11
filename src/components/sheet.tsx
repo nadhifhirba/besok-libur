@@ -4,13 +4,16 @@ import type { EventItem } from "@/lib/seed";
 import { formatDayNumeral, formatEventTime, formatLongDate, formatWeekday } from "@/lib/event-utils";
 import { holidays, pasaran, weekdayIndex } from "@/lib/holidays";
 
-export function TearStrip({ title, sub, children }: { title: string; sub?: string; children?: ReactNode }) {
+type TearStripProps = { title: string; sub?: string; heading?: boolean; children?: ReactNode };
+
+export function TearStrip({ title, sub, heading = true, children }: TearStripProps) {
+  const Title = heading ? "h2" : "p";
   return (
     <div className="tear">
-      <h2 className="tear-month">
+      <Title className="tear-month">
         {title}
         {sub ? <span className="tear-year">{sub}</span> : null}
-      </h2>
+      </Title>
       {children}
     </div>
   );
@@ -41,12 +44,22 @@ type MonthGridProps = {
   today: string;
   label: string;
   mini?: boolean;
+  plan?: { start: string; end: string; leave: string[] } | null;
   onSelect?: (date: string) => void;
 };
 
 const weekdayHeads = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 
-export function MonthGrid({ cells, byDate, selected, today, label, mini = false, onSelect }: MonthGridProps) {
+export function MonthGrid({
+  cells,
+  byDate,
+  selected,
+  today,
+  label,
+  mini = false,
+  plan = null,
+  onSelect,
+}: MonthGridProps) {
   return (
     <div className="month" data-mini={mini} role="group" aria-label={label}>
       <div className="month-head" aria-hidden="true">
@@ -63,6 +76,11 @@ export function MonthGrid({ cells, byDate, selected, today, label, mini = false,
           const holiday = holidays[date];
           const index7 = weekdayIndex(date);
           const events = byDate.get(date) ?? [];
+          const leave = Boolean(plan?.leave.includes(date));
+          const room = 3 - (holiday ? 1 : 0) - (leave ? 1 : 0);
+          const shown = events.length > room ? events.slice(0, room - 1) : events;
+          const hidden = events.length - shown.length;
+          const inPlan = Boolean(plan && date >= plan.start && date <= plan.end);
           const common = {
             className: "day",
             "data-weekend": index7 === 0 || index7 === 6,
@@ -70,6 +88,7 @@ export function MonthGrid({ cells, byDate, selected, today, label, mini = false,
             "data-sunday": index7 === 0,
             "data-today": date === today,
             "data-selected": selected === date,
+            "data-plan": inPlan ? (leave ? "cuti" : "libur") : undefined,
           };
           const content = (
             <>
@@ -78,13 +97,14 @@ export function MonthGrid({ cells, byDate, selected, today, label, mini = false,
                 <span className="day-pas">{pasaran(date)}</span>
               </span>
               {holiday ? <span className="day-note">{holiday.name}</span> : null}
-              {events.slice(0, 2).map((event) => (
+              {leave ? <span className="day-note day-note--cuti">Ambil cuti</span> : null}
+              {shown.map((event) => (
                 <span key={event.id} className="day-ev">
                   <span className="day-ev-time">{formatEventTime(event.time).replace(" WIB", "")}</span>
                   {event.title}
                 </span>
               ))}
-              {events.length > 2 ? <span className="day-more">+{events.length - 2} lagi</span> : null}
+              {hidden > 0 ? <span className="day-more">+{hidden} acara</span> : null}
               {events.length > 0 ? (
                 <span className="day-dots" aria-hidden="true">
                   {events.slice(0, 3).map((event) => (
@@ -94,7 +114,7 @@ export function MonthGrid({ cells, byDate, selected, today, label, mini = false,
               ) : null}
             </>
           );
-          const aria = `${formatLongDate(date)}${holiday ? `, ${holiday.name}` : ""}, ${events.length} acara`;
+          const aria = `${formatLongDate(date)}${holiday ? `, ${holiday.name}` : ""}${leave ? ", ambil cuti" : ""}, ${events.length} acara`;
 
           if (!onSelect) {
             return (
