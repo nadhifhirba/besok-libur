@@ -64,7 +64,7 @@ export function EventDetailView({ event, related }: EventDetailViewProps) {
           </TearStrip>
 
           <div className="leaf-body">
-            <div className="leaf-date">
+            <div className="leaf-date leaf-date--event">
               <DateBlock date={event.date} note={past ? "Sudah lewat" : undefined} />
               <MonthGrid
                 cells={cells}
@@ -102,12 +102,12 @@ export function EventDetailView({ event, related }: EventDetailViewProps) {
                 </div>
               </dl>
               <div className="pick-actions">
-                <a className="btn" href={event.link} target="_blank" rel="noreferrer">
-                  Situs penyelenggara
-                </a>
-                <SaveButton id={event.id} title={event.title} withLabel />
+                <SaveButton id={event.id} title={event.title} withLabel primary />
                 <a className="btn btn-line" href={waLink} target="_blank" rel="noreferrer">
                   Bagikan lewat WhatsApp
+                </a>
+                <a className="btn btn-line" href={event.link} target="_blank" rel="noreferrer">
+                  Situs penyelenggara
                 </a>
               </div>
             </div>

@@ -15,13 +15,23 @@ import {
 } from "@/lib/event-utils";
 import type { EventItem } from "@/lib/seed";
 
-export function SaveButton({ id, title, withLabel = false }: { id: string; title: string; withLabel?: boolean }) {
+export function SaveButton({
+  id,
+  title,
+  withLabel = false,
+  primary = false,
+}: {
+  id: string;
+  title: string;
+  withLabel?: boolean;
+  primary?: boolean;
+}) {
   const saved = useEventStore((state) => state.saved.includes(id));
   const toggleSave = useEventStore((state) => state.toggleSave);
 
   if (withLabel) {
     return (
-      <button type="button" className="btn btn-line" aria-pressed={saved} onClick={() => toggleSave(id)}>
+      <button type="button" className={primary ? "btn" : "btn btn-line"} aria-pressed={saved} onClick={() => toggleSave(id)}>
         {saved ? <IconBookmarkFilled className="btn-icon" /> : <IconBookmark className="btn-icon" />}
         {saved ? "Tersimpan" : "Simpan"}
       </button>

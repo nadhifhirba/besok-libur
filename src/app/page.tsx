@@ -121,13 +121,13 @@ export default function HomePage() {
       return;
     }
     setPickedDate(date);
-    scrollIntoViewIfBelow("agenda-title");
+    scrollIntoViewIfBelow("agenda-head");
   }
 
   function jumpTo(date: string) {
     setMonthPick(date.slice(0, 7));
     setPickedDate(date);
-    scrollIntoViewIfBelow("agenda-title");
+    scrollIntoViewIfBelow("agenda-head");
   }
 
   function showBridge(option: LeaveBridge) {
@@ -253,7 +253,7 @@ export default function HomePage() {
 
       <section className="shell section split" aria-labelledby="agenda-title">
         <div>
-          <div className="section-head">
+          <div className="section-head" id="agenda-head" data-picked={Boolean(pickedDate)}>
             <h2 className="section-title" id="agenda-title">
               {listLabel}
             </h2>
@@ -261,10 +261,16 @@ export default function HomePage() {
               <span>{list.length} acara</span>
               {pickedDate ? (
                 <button type="button" className="btn-text" onClick={() => setPickedDate(null)}>
-                  Semua tanggal
+                  Lepas pilihan
                 </button>
               ) : null}
             </div>
+            {pickedDate ? (
+              <p className="section-status">
+                {formatWeekday(pickedDate)} {pasaran(pickedDate)}.{" "}
+                {offInfo(pickedDate).off ? offInfo(pickedDate).reason : "Hari kerja."}
+              </p>
+            ) : null}
           </div>
 
           <div className="filters" role="group" aria-label="Saring kategori">

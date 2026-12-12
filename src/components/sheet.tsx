@@ -77,8 +77,8 @@ export function MonthGrid({
           const index7 = weekdayIndex(date);
           const events = byDate.get(date) ?? [];
           const leave = Boolean(plan?.leave.includes(date));
-          const room = 3 - (holiday ? 1 : 0) - (leave ? 1 : 0);
-          const shown = events.length > room ? events.slice(0, room - 1) : events;
+          const room = Math.max(1, 2 - (holiday ? 1 : 0) - (leave ? 1 : 0));
+          const shown = events.length > room ? events.slice(0, Math.max(1, room - 1)) : events;
           const hidden = events.length - shown.length;
           const inPlan = Boolean(plan && date >= plan.start && date <= plan.end);
           const common = {
@@ -101,7 +101,7 @@ export function MonthGrid({
               {shown.map((event) => (
                 <span key={event.id} className="day-ev">
                   <span className="day-ev-time">{formatEventTime(event.time).replace(" WIB", "")}</span>
-                  {event.title}
+                  <span className="day-ev-name">{event.title}</span>
                 </span>
               ))}
               {hidden > 0 ? <span className="day-more">+{hidden} acara</span> : null}

@@ -513,7 +513,7 @@ main {
   align-items: stretch;
   gap: 4px;
   min-width: 0;
-  height: 136px;
+  height: 172px;
   overflow: hidden;
   padding: 10px 12px 12px;
   border: 0;
@@ -615,14 +615,26 @@ button.day:hover {
 
 .day-ev {
   display: block;
+  flex: none;
   padding-left: 8px;
   border-left: 3px solid var(--color-ink);
+  white-space: normal;
 }
 
 .day-ev-time {
-  margin-right: 6px;
+  display: block;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: var(--color-ink-3);
+}
+
+.day-ev-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.2;
+  color: var(--color-ink);
 }
 
 .day[data-plan] {
@@ -728,6 +740,20 @@ button.day:hover {
   gap: 8px 24px;
   padding-bottom: 16px;
   border-bottom: 2px solid var(--color-ink);
+}
+
+.section-head[data-picked="true"] {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding-top: 12px;
+  background: var(--color-paper);
+}
+
+.section-status {
+  flex-basis: 100%;
+  margin-top: -4px;
+  color: var(--color-ink-2);
 }
 
 .section-title {
@@ -1337,6 +1363,10 @@ button.day:hover {
   .leaf-date {
     max-width: 520px;
   }
+
+  .leaf-date--event .month {
+    display: none;
+  }
 }
 
 @media (max-width: 640px) {
@@ -1548,12 +1578,30 @@ dd,
 
 .band-note[data-error="true"] {
   font-weight: 700;
+  color: #ff8a84;
+}
+
+.band .field[aria-invalid="true"] {
+  border-color: #ff8a84;
+  box-shadow: 0 0 0 3px #ff8a84;
 }
 
 .btn:disabled,
 .btn-invert:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.band .btn-invert:disabled {
+  opacity: 1;
+  background: transparent;
+  border: 2px dashed var(--color-white);
+  color: var(--color-white);
+}
+
+.btn[aria-pressed="true"] {
+  background: var(--color-red);
+  border-color: var(--color-red);
 }
 
 .undo-bar {
@@ -1639,6 +1687,6 @@ dd,
   }
 
   .day {
-    height: 136px;
+    height: 172px;
   }
 }
