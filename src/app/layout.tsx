@@ -12,7 +12,7 @@ import SiteHeader from "@/components/site-header";
 import UndoBar from "@/components/undo-bar";
 
 export const metadata: Metadata = {
-  appleWebApp: { capable: true, title: 'Tanggalan' },
+  appleWebApp: { capable: true, title: 'Tanggalan', statusBarStyle: 'default' },
   icons: { apple: '/icons/apple-touch-icon.png' },
   title: {
     default: "Tanggalan, apakah besok libur?",
