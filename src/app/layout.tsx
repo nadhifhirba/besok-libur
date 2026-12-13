@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SwRegister } from '@/components/sw-register';
 import type { ReactNode } from "react";
 import Link from "next/link";
 import "@fontsource/dm-serif-display/400.css";
@@ -11,6 +12,8 @@ import SiteHeader from "@/components/site-header";
 import UndoBar from "@/components/undo-bar";
 
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, title: 'Tanggalan' },
+  icons: { apple: '/icons/apple-touch-icon.png' },
   title: {
     default: "Tanggalan, apakah besok libur?",
     template: "%s · Tanggalan",
@@ -24,6 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  viewportFit: 'cover',
   width: "device-width",
   initialScale: 1,
   themeColor: "#ffffff",
@@ -33,6 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="id">
       <body>
+        <SwRegister />
         <a className="skip-link" href="#main">
           Lewati ke konten utama
         </a>
