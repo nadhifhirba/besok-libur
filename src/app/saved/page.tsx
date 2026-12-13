@@ -69,9 +69,13 @@ export default function SavedPage() {
               today={today}
               label={`Tanggal acara tersimpan, ${monthNames[monthNumber - 1]} ${year}`}
               mini
+              linkFor={(date) => {
+                const first = byDate.get(date)?.[0];
+                return first ? `/event/${first.id}` : null;
+              }}
             />
             <p className="mini-caption">
-              {monthNames[monthNumber - 1]} {year}. Titik hitam menandai tanggal acara yang kamu simpan.
+              {monthNames[monthNumber - 1]} {year}. Ketuk tanggal bertitik untuk membuka acaranya.
             </p>
           </div>
         </div>

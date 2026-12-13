@@ -12,8 +12,12 @@ export default function SiteHeader() {
   const savedCount = useEventStore((state) => state.saved.length);
 
   const items = [
-    { href: "/", label: "Kalender" },
-    { href: "/saved", label: mounted && savedCount > 0 ? `Tersimpan (${savedCount})` : "Tersimpan" },
+    { href: "/", label: "Kalender", match: (path: string) => path === "/" || path.startsWith("/event/") },
+    {
+      href: "/saved",
+      label: mounted && savedCount > 0 ? `Tersimpan (${savedCount})` : "Tersimpan",
+      match: (path: string) => path === "/saved",
+    },
   ];
 
   return (
@@ -26,7 +30,7 @@ export default function SiteHeader() {
         <nav aria-label="Navigasi utama">
           <ul className="site-nav">
             {items.map((item) => {
-              const active = pathname === item.href;
+              const active = item.match(pathname);
               return (
                 <li key={item.href} className="site-nav-item">
                   <Link href={item.href} aria-current={active ? "page" : undefined} className="nav-link">

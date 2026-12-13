@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 
 import type { EventItem } from "@/lib/seed";
 import { formatDayNumeral, formatEventTime, formatLongDate, formatWeekday } from "@/lib/event-utils";
@@ -46,6 +47,7 @@ type MonthGridProps = {
   mini?: boolean;
   plan?: { start: string; end: string; leave: string[] } | null;
   onSelect?: (date: string) => void;
+  linkFor?: (date: string) => string | null;
 };
 
 const weekdayHeads = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
@@ -59,6 +61,7 @@ export function MonthGrid({
   mini = false,
   plan = null,
   onSelect,
+  linkFor,
 }: MonthGridProps) {
   return (
     <div className="month" data-mini={mini} role="group" aria-label={label}>
@@ -101,7 +104,7 @@ export function MonthGrid({
               {shown.map((event) => (
                 <span key={event.id} className="day-ev">
                   <span className="day-ev-time">{formatEventTime(event.time).replace(" WIB", "")}</span>
-                  <span className="day-ev-name">{event.shortTitle ?? event.title}</span>
+                  <span className="day-ev-name">{event.title}</span>
                 </span>
               ))}
               {hidden > 0 ? <span className="day-more">+{hidden} acara</span> : null}
@@ -115,6 +118,16 @@ export function MonthGrid({
             </>
           );
           const aria = `${formatLongDate(date)}${holiday ? `, ${holiday.name}` : ""}${leave ? ", ambil cuti" : ""}, ${events.length} acara`;
+
+          const href = linkFor?.(date) ?? null;
+          if (href) {
+            const names = events.map((event) => event.title).join(", ");
+            return (
+              <Link key={date} href={href} {...common} aria-label={`${formatLongDate(date)}, buka ${names}`}>
+                {content}
+              </Link>
+            );
+          }
 
           if (!onSelect) {
             return (

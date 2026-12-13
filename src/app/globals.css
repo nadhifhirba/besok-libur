@@ -525,8 +525,11 @@ main {
   cursor: default;
 }
 
-button.day {
+button.day,
+a.day {
   cursor: pointer;
+  color: inherit;
+  text-decoration: none;
   transition: background var(--dur-micro) ease;
 }
 
@@ -542,6 +545,7 @@ button.day {
   background: var(--color-tint);
 }
 
+a.day:hover,
 button.day:hover {
   background: var(--color-tint-2);
 }
@@ -1603,9 +1607,9 @@ dd,
 
 .band .btn-invert:disabled {
   opacity: 1;
-  background: transparent;
-  border: 2px dashed var(--color-white);
-  color: var(--color-white);
+  background: rgb(255 255 255 / 0.32);
+  border: 2px solid transparent;
+  color: rgb(255 255 255 / 0.78);
 }
 
 .btn[aria-pressed="true"] {
@@ -1748,6 +1752,10 @@ dd,
 
   .filters-wrap[data-end="true"] .filters-more {
     opacity: 0;
+  }
+
+  .filters-wrap[data-end="true"] .filters {
+    mask-image: none;
   }
 
   .pick-save .btn-save {

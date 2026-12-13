@@ -73,7 +73,7 @@ export const useEventStore = create<EventStore>()(
     }),
     {
       name: "besok-libur-store",
-      version: 3,
+      version: 4,
       storage: createJSONStorage(() => localStorage),
       migrate: (persisted, version) => {
         const state = persisted as { events?: EventItem[]; saved?: string[] };
@@ -89,11 +89,13 @@ export const useEventStore = create<EventStore>()(
             copy.has(event.id) ? { ...event, description: copy.get(event.id) as string } : event,
           );
         }
-        if (version < 3 && Array.isArray(state.events)) {
-          const short = new Map(seedEvents.map((event) => [event.id, event.shortTitle]));
-          state.events = state.events.map((event) =>
-            short.get(event.id) ? { ...event, shortTitle: short.get(event.id) } : event,
-          );
+        if (version < 4 && Array.isArray(state.events)) {
+          const titles = new Map(seedEvents.map((event) => [event.id, event.title]));
+          state.events = state.events.map((event) => {
+            const { shortTitle: _drop, ...rest } = event as EventItem & { shortTitle?: string };
+            void _drop;
+            return titles.has(event.id) ? { ...rest, title: titles.get(event.id) as string } : rest;
+          });
         }
         return state as EventStore;
       },

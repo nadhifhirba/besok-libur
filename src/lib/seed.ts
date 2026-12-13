@@ -9,7 +9,6 @@ export type EventCategory =
 export type EventItem = {
   id: string;
   title: string;
-  shortTitle?: string;
   description: string;
   date: string;
   time: string;
@@ -41,8 +40,7 @@ export const seedEvents: EventItem[] = [
   },
   {
     id: "sunday-brunch-pasar-santa",
-    title: "Sarapan Siang Minggu di Pasar Santa",
-    shortTitle: "Sarapan di Pasar Santa",
+    title: "Sarapan di Pasar Santa",
     description:
       "Sarapan siang yang santai, roti dan kue hangat, dan kopi racikan dari kios favorit Pasar Santa. Datang pagi sebelum antrean memanjang.",
     date: "2026-12-13",
@@ -74,8 +72,7 @@ export const seedEvents: EventItem[] = [
   },
   {
     id: "art-walk-tim",
-    title: "Jelajah Seni Taman Ismail Marzuki",
-    shortTitle: "Jelajah Seni TIM",
+    title: "Jelajah Seni di TIM",
     description:
       "Jelajah galeri, instalasi seni rupa, dan obrolan singkat bareng kurator di Taman Ismail Marzuki. Pas buat akhir pekan yang lebih tenang.",
     date: "2026-12-13",
@@ -123,8 +120,7 @@ export const seedEvents: EventItem[] = [
   },
   {
     id: "run-coffee-cfd-sudirman",
-    title: "Lari Pagi dan Ngopi di CFD Sudirman",
-    shortTitle: "Lari Pagi di CFD",
+    title: "Lari Pagi di CFD",
     description:
       "Lari pagi 5 km di Hari Bebas Kendaraan lalu ngopi bareng komunitas. Rute ringan, langkah santai, dan cocok buat yang baru mulai rutin olahraga.",
     date: "2027-01-03",

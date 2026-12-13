@@ -16,7 +16,7 @@ import {
   formatEventTime,
   formatMonthYear,
   formatPrice,
-  upcomingFirst,
+  sortBySoonest,
 } from "@/lib/event-utils";
 
 type EventDetailViewProps = {
@@ -31,13 +31,13 @@ export function EventDetailView({ event, related }: EventDetailViewProps) {
   const pageUrl = mounted ? `${window.location.origin}/event/${event.id}` : `/event/${event.id}`;
   const waLink = `https://wa.me/?text=${encodeURIComponent(buildWhatsAppShareText(event, pageUrl))}`;
   const past = event.date < today;
-  const relatedList = useMemo(() => {
+  const { relatedList, sameKind } = useMemo(() => {
     const byId = new Map(allEvents.map((item) => [item.id, item]));
-    return upcomingFirst(
-      related.map((item) => byId.get(item.id) ?? item),
-      today,
-    ).slice(0, 3);
-  }, [related, allEvents, today]);
+    const kin = sortBySoonest(related.map((item) => byId.get(item.id) ?? item)).filter((item) => item.date >= today);
+    if (kin.length > 0) return { relatedList: kin.slice(0, 3), sameKind: true };
+    const others = sortBySoonest(allEvents).filter((item) => item.id !== event.id && item.date >= today);
+    return { relatedList: others.slice(0, 3), sameKind: false };
+  }, [related, allEvents, today, event.id]);
 
   const year = Number(event.date.slice(0, 4));
   const monthNumber = Number(event.date.slice(5, 7));
@@ -121,7 +121,7 @@ export function EventDetailView({ event, related }: EventDetailViewProps) {
         <section className="shell section" aria-labelledby="related-title">
           <div className="section-head">
             <h2 className="section-title" id="related-title">
-              Acara serupa
+              {sameKind ? `${formatCategory(event.category)} berikutnya` : "Acara berikutnya"}
             </h2>
             <div className="section-aside">
               <Link href="/" className="btn-text">
