@@ -20,20 +20,29 @@ export function SaveButton({
   title,
   withLabel = false,
   primary = false,
+  past = false,
 }: {
   id: string;
   title: string;
   withLabel?: boolean;
   primary?: boolean;
+  past?: boolean;
 }) {
   const saved = useEventStore((state) => state.saved.includes(id));
   const toggleSave = useEventStore((state) => state.toggleSave);
+  const locked = past && !saved;
 
   if (withLabel) {
     return (
-      <button type="button" className={primary ? "btn" : "btn btn-line"} aria-pressed={saved} onClick={() => toggleSave(id)}>
+      <button
+        type="button"
+        className={`${primary ? "btn" : "btn btn-line"} btn-save`}
+        aria-pressed={saved}
+        disabled={locked}
+        onClick={() => toggleSave(id)}
+      >
         {saved ? <IconBookmarkFilled className="btn-icon" /> : <IconBookmark className="btn-icon" />}
-        {saved ? "Tersimpan" : "Simpan"}
+        {locked ? "Sudah lewat" : saved ? "Tersimpan" : "Simpan"}
       </button>
     );
   }
@@ -43,8 +52,9 @@ export function SaveButton({
       type="button"
       className="save"
       aria-pressed={saved}
-      aria-label={saved ? `Hapus ${title} dari tersimpan` : `Simpan ${title}`}
-      title={saved ? "Hapus dari tersimpan" : "Simpan acara"}
+      disabled={locked}
+      aria-label={locked ? `${title} sudah lewat` : saved ? `Hapus ${title} dari tersimpan` : `Simpan ${title}`}
+      title={locked ? "Acara sudah lewat" : saved ? "Hapus dari tersimpan" : "Simpan acara"}
       onClick={() => toggleSave(id)}
     >
       {saved ? <IconBookmarkFilled /> : <IconBookmark />}
@@ -78,7 +88,7 @@ export function AgendaList({ events }: { events: EventItem[] }) {
                 </p>
               </div>
               <span className="row-price">{formatPrice(event.price)}</span>
-              <SaveButton id={event.id} title={event.title} />
+              <SaveButton id={event.id} title={event.title} past={past} />
             </div>
           </li>
         );

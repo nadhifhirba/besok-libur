@@ -78,6 +78,9 @@ export function EventDetailView({ event, related }: EventDetailViewProps) {
 
             <div className="pick">
               <h1 className="pick-title">{event.title}</h1>
+              <div className="pick-save">
+                <SaveButton id={event.id} title={event.title} withLabel primary past={past} />
+              </div>
               <p className="pick-desc">{event.description}</p>
               <dl className="facts">
                 <div>
@@ -102,7 +105,6 @@ export function EventDetailView({ event, related }: EventDetailViewProps) {
                 </div>
               </dl>
               <div className="pick-actions">
-                <SaveButton id={event.id} title={event.title} withLabel primary />
                 <a className="btn btn-line" href={waLink} target="_blank" rel="noreferrer">
                   Bagikan lewat WhatsApp
                 </a>

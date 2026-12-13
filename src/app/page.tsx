@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { AgendaList } from "@/components/agenda-list";
@@ -26,6 +26,7 @@ import {
   formatWeekday,
   monthNames,
   sortBySoonest,
+  upcomingFirst,
 } from "@/lib/event-utils";
 import type { LeaveBridge } from "@/lib/holidays";
 import type { EventCategory, EventItem } from "@/lib/seed";
@@ -88,7 +89,22 @@ export default function HomePage() {
     [sorted, category],
   );
   const monthPool = useMemo(() => pool.filter((event) => event.date.startsWith(month)), [pool, month]);
-  const list = pickedDate ? pool.filter((event) => event.date === pickedDate) : monthPool;
+  const monthList = useMemo(() => upcomingFirst(monthPool, today), [monthPool, today]);
+  const list = pickedDate ? pool.filter((event) => event.date === pickedDate) : monthList;
+  const chipsRef = useRef<HTMLDivElement>(null);
+  const [chipsEnd, setChipsEnd] = useState(false);
+
+  function readChips() {
+    const node = chipsRef.current;
+    if (!node) return;
+    setChipsEnd(node.scrollWidth - node.clientWidth - node.scrollLeft < 8);
+  }
+
+  useEffect(() => {
+    readChips();
+    window.addEventListener("resize", readChips);
+    return () => window.removeEventListener("resize", readChips);
+  }, []);
 
   const byDate = useMemo(() => {
     const map = new Map<string, EventItem[]>();
@@ -232,27 +248,19 @@ export default function HomePage() {
                 Lepas rencana
               </button>
             </>
-          ) : pickedDate ? (
-            <>
-              <strong>{formatLongDate(pickedDate)}</strong>
-              <span>
-                Pasaran {pasaran(pickedDate)}. {offInfo(pickedDate).off ? offInfo(pickedDate).reason : "Hari kerja."}
-              </span>
-              <button type="button" className="btn-text" onClick={() => setPickedDate(null)}>
-                Lepas pilihan
-              </button>
-            </>
           ) : (
             <span>
-              <strong>Hari ini, {formatLongDate(today)}.</strong> Pilih tanggal untuk melihat acaranya. Angka hijau
-              adalah pasaran.
+              <strong>Hari ini, {formatLongDate(today)}.</strong>{" "}
+              {pickedDate
+                ? "Ketuk tanggal yang sama untuk melepas pilihan."
+                : "Pilih tanggal untuk melihat acaranya. Legi, Pahing, Pon, Wage dan Kliwon adalah pasaran."}
             </span>
           )}
         </p>
       </section>
 
       <section className="shell section split" aria-labelledby="agenda-title">
-        <div>
+        <div className="agenda-col">
           <div className="section-head" id="agenda-head" data-picked={Boolean(pickedDate)}>
             <h2 className="section-title" id="agenda-title">
               {listLabel}
@@ -271,9 +279,11 @@ export default function HomePage() {
                 {offInfo(pickedDate).off ? offInfo(pickedDate).reason : "Hari kerja."}
               </p>
             ) : null}
+
           </div>
 
-          <div className="filters" role="group" aria-label="Saring kategori">
+          <div className="filters-wrap" data-end={chipsEnd}>
+          <div className="filters" role="group" aria-label="Saring kategori" ref={chipsRef} onScroll={readChips}>
             {categoryPills.map((pill) => (
               <button
                 key={pill.key}
@@ -285,6 +295,10 @@ export default function HomePage() {
                 {pill.label}
               </button>
             ))}
+          </div>
+          <span className="filters-more" aria-hidden="true">
+            <ChevronRight size={18} />
+          </span>
           </div>
 
           {list.length > 0 ? (

@@ -562,7 +562,7 @@ button.day:hover {
 }
 
 .day-pas {
-  color: var(--color-green-deep);
+  color: var(--color-ink-2);
   font-size: var(--text-meta);
   font-weight: 700;
 }
@@ -623,9 +623,9 @@ button.day:hover {
 
 .day-ev-time {
   display: block;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  color: var(--color-ink-3);
+  color: var(--color-ink-2);
 }
 
 .day-ev-name {
@@ -1119,7 +1119,7 @@ button.day:hover {
 }
 
 .cal-pasaran {
-  color: var(--color-green-deep);
+  color: var(--color-ink-2);
   font-weight: 700;
 }
 
@@ -1354,6 +1354,15 @@ button.day:hover {
 
   .reds {
     position: static;
+    margin-top: 56px;
+  }
+
+  .split {
+    row-gap: 0;
+  }
+
+  .agenda-col {
+    display: contents;
   }
 
   .leaf-body {
@@ -1435,8 +1444,8 @@ button.day:hover {
   }
 
   .day-pas {
-    font-size: max(0.8125rem, 12px);
-    color: var(--color-green-deep);
+    font-size: 0.8125rem;
+    color: var(--color-ink-2);
   }
 
   .day-note,
@@ -1688,5 +1697,60 @@ dd,
 
   .day {
     height: 172px;
+  }
+}
+
+/* save width, past rows, chip hint */
+
+.btn-save {
+  min-width: 12.5rem;
+}
+
+.pick-save {
+  margin-top: 20px;
+}
+
+.save:disabled {
+  border-style: dashed;
+  border-color: var(--color-rule);
+  color: var(--color-ink-3);
+  cursor: not-allowed;
+}
+
+.save:disabled:hover {
+  background: var(--color-paper);
+}
+
+.filters-wrap {
+  position: relative;
+}
+
+.filters-more {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .filters-more {
+    position: absolute;
+    top: 50%;
+    right: calc(var(--gutter) * -1 + 4px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin-top: -16px;
+    background: var(--color-ink);
+    color: var(--color-white);
+    pointer-events: none;
+    transition: opacity var(--dur-micro) ease;
+  }
+
+  .filters-wrap[data-end="true"] .filters-more {
+    opacity: 0;
+  }
+
+  .pick-save .btn-save {
+    width: 100%;
   }
 }

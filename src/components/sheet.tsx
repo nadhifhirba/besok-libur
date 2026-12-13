@@ -101,7 +101,7 @@ export function MonthGrid({
               {shown.map((event) => (
                 <span key={event.id} className="day-ev">
                   <span className="day-ev-time">{formatEventTime(event.time).replace(" WIB", "")}</span>
-                  <span className="day-ev-name">{event.title}</span>
+                  <span className="day-ev-name">{event.shortTitle ?? event.title}</span>
                 </span>
               ))}
               {hidden > 0 ? <span className="day-more">+{hidden} acara</span> : null}
