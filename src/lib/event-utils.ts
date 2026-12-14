@@ -86,6 +86,22 @@ export function formatCategory(category: EventCategory) {
   return categoryLabels[category];
 }
 
+const trailingWords = new Set(["di", "dan", "ke", "dari", "untuk", "bersama", "&"]);
+
+/** First words of a title that fit a calendar cell, without a dangling joiner at the end. */
+export function shortTitle(title: string, max = 16) {
+  const head = title.split(/\s+di\s+/i)[0];
+  if (head.length <= max) return head;
+  const words = head.split(/\s+/);
+  const kept: string[] = [];
+  for (const word of words) {
+    if ([...kept, word].join(" ").length > max && kept.length > 0) break;
+    kept.push(word);
+  }
+  while (kept.length > 1 && trailingWords.has(kept[kept.length - 1].toLowerCase())) kept.pop();
+  return kept.join(" ");
+}
+
 export function shortPlace(location: string) {
   return location.split(",").slice(0, 2).join(",");
 }
@@ -96,13 +112,6 @@ export function sortBySoonest<T extends Pick<EventItem, "date" | "time">>(items:
       new Date(`${a.date}T${a.time}:00`).getTime() -
       new Date(`${b.date}T${b.time}:00`).getTime(),
   );
-}
-
-export function upcomingFirst<T extends Pick<EventItem, "date" | "time">>(items: T[], today: string) {
-  const sorted = sortBySoonest(items);
-  const upcoming = sorted.filter((item) => item.date >= today);
-  const past = sorted.filter((item) => item.date < today).reverse();
-  return [...upcoming, ...past];
 }
 
 /** Monday-first calendar cells for one month, `null` where the grid starts before day one. */

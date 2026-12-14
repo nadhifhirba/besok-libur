@@ -8,6 +8,7 @@ import "@fontsource/inter-tight/500.css";
 import "@fontsource/inter-tight/700.css";
 
 import "./globals.css";
+import { Wordmark } from "@/components/logo";
 import SiteHeader from "@/components/site-header";
 import UndoBar from "@/components/undo-bar";
 
@@ -52,8 +53,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
 
         <footer className="site-footer">
           <div className="shell site-footer-inner">
-            <Link href="/" className="wordmark">
-              Tanggalan<span className="wordmark-dot" aria-hidden="true" />
+            <Link href="/" className="wordmark" aria-label="Tanggalan, ke kalender">
+              <Wordmark className="wordmark-art" />
             </Link>
             <span>Tanggal merah mengikuti SKB 3 Menteri 2026. Acara dikurasi manual.</span>
           </div>

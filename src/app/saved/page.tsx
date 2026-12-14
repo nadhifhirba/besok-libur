@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 
+import { Mark } from "@/components/logo";
 import { AgendaList } from "@/components/agenda-list";
 import { MonthGrid, TearStrip } from "@/components/sheet";
 import { useEventStore } from "@/lib/store";
@@ -37,7 +38,7 @@ export default function SavedPage() {
     <section className="shell leaf-saved">
       <article className="leaf">
         <TearStrip title={monthNames[monthNumber - 1]} sub={String(year)} heading={false} />
-        <div className="leaf-body leaf-body--saved">
+        <div className="leaf-body leaf-body--saved" data-empty={savedEvents.length === 0}>
           <div className="pick">
             <h1 className="pick-title">Tersimpan</h1>
             <p className="pick-desc">
@@ -50,10 +51,13 @@ export default function SavedPage() {
                 <AgendaList events={savedEvents} />
               </div>
             ) : (
-              <p className="empty-note">
-                Tombol simpan ada di tiap baris agenda dan di halaman acara. Yang kamu simpan tetap ada di peramban ini,
-                jadi aman ditutup.
-              </p>
+              <div className="empty-saved">
+                <Mark className="empty-mark" />
+                <p className="empty-note">
+                  Tombol simpan ada di tiap baris agenda dan di halaman acara. Yang kamu simpan tetap ada di peramban ini,
+                  jadi aman ditutup.
+                </p>
+              </div>
             )}
             <div className="pick-actions">
               <Link className={savedEvents.length > 0 ? "btn btn-line" : "btn"} href="/">
@@ -61,6 +65,7 @@ export default function SavedPage() {
               </Link>
             </div>
           </div>
+          {savedEvents.length > 0 ? (
           <div className="leaf-date">
             <MonthGrid
               cells={cells}
@@ -78,6 +83,7 @@ export default function SavedPage() {
               {monthNames[monthNumber - 1]} {year}. Ketuk tanggal bertitik untuk membuka acaranya.
             </p>
           </div>
+          ) : null}
         </div>
       </article>
     </section>

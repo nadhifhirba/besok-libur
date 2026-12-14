@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { Mark } from "@/components/logo";
 import { AgendaList } from "@/components/agenda-list";
 import { MonthGrid, TearStrip } from "@/components/sheet";
 import { useEventStore } from "@/lib/store";
@@ -26,7 +27,6 @@ import {
   formatWeekday,
   monthNames,
   sortBySoonest,
-  upcomingFirst,
 } from "@/lib/event-utils";
 import type { LeaveBridge } from "@/lib/holidays";
 import type { EventCategory, EventItem } from "@/lib/seed";
@@ -89,8 +89,7 @@ export default function HomePage() {
     [sorted, category],
   );
   const monthPool = useMemo(() => pool.filter((event) => event.date.startsWith(month)), [pool, month]);
-  const monthList = useMemo(() => upcomingFirst(monthPool, today), [monthPool, today]);
-  const list = pickedDate ? pool.filter((event) => event.date === pickedDate) : monthList;
+  const list = pickedDate ? pool.filter((event) => event.date === pickedDate) : monthPool;
   const chipsRef = useRef<HTMLDivElement>(null);
   const [chipsEnd, setChipsEnd] = useState(false);
 
@@ -194,6 +193,20 @@ export default function HomePage() {
             </div>
           ) : null}
         </dl>
+        <picture className="answer-art">
+          <source media="(max-width: 1080px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+          <img
+            src="/hero-1600.webp"
+            srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
+            sizes="(min-width: 1081px) 50vw, 1px"
+            width={1600}
+            height={900}
+            alt="Lembar kalender dengan tiga tanggal dihitamkan berderet dan sebuah koper di depannya."
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
+        </picture>
       </section>
 
       <section className="shell leaf" aria-labelledby="month-title">
@@ -305,6 +318,7 @@ export default function HomePage() {
             <AgendaList events={list} />
           ) : (
             <div className="empty">
+              <Mark className="empty-mark" />
               <p>
                 Belum ada acara {category === "all" ? "" : `${formatCategory(category)} `}di{" "}
                 {pickedDate ? "tanggal yang dipilih" : `bulan ${current.name}`}. Coba tanggal lain atau tampilkan seluruh

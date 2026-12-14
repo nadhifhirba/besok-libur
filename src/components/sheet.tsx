@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 
 import type { EventItem } from "@/lib/seed";
-import { formatDayNumeral, formatEventTime, formatLongDate, formatWeekday } from "@/lib/event-utils";
+import { formatDayNumeral, formatEventTime, formatLongDate, formatWeekday, shortTitle } from "@/lib/event-utils";
 import { holidays, pasaran, weekdayIndex } from "@/lib/holidays";
 
 type TearStripProps = { title: string; sub?: string; heading?: boolean; children?: ReactNode };
@@ -102,9 +102,9 @@ export function MonthGrid({
               {holiday ? <span className="day-note">{holiday.name}</span> : null}
               {leave ? <span className="day-note day-note--cuti">Ambil cuti</span> : null}
               {shown.map((event) => (
-                <span key={event.id} className="day-ev">
+                <span key={event.id} className="day-ev" title={event.title}>
                   <span className="day-ev-time">{formatEventTime(event.time).replace(" WIB", "")}</span>
-                  <span className="day-ev-name">{event.title}</span>
+                  <span className="day-ev-name">{shortTitle(event.title)}</span>
                 </span>
               ))}
               {hidden > 0 ? <span className="day-more">+{hidden} acara</span> : null}

@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { IconBookmark, IconBookmarkFilled } from "@/components/icons";
 import { useEventStore } from "@/lib/store";
-import { useToday } from "@/lib/today";
+import { isPast, useNow } from "@/lib/today";
 import {
   formatCategory,
   formatDayNumeral,
@@ -62,37 +62,58 @@ export function SaveButton({
   );
 }
 
+function AgendaRow({ event, past }: { event: EventItem; past: boolean }) {
+  return (
+    <li className="agenda-item" data-past={past}>
+      <div className="row">
+        <span className="row-date">
+          <span className="row-day">{formatDayNumeral(event.date)}</span>
+          <span className="row-month">{formatMonthYear(event.date).split(" ")[0].slice(0, 3)}</span>
+        </span>
+        <div className="row-main">
+          <h3 className="row-title">
+            <Link href={`/event/${event.id}`}>{event.title}</Link>
+          </h3>
+          <p className="row-meta">
+            <span>{formatEventTime(event.time)}</span>
+            <span>{shortPlace(event.location)}</span>
+            <span>{formatCategory(event.category)}</span>
+            {past ? <span className="row-past">Sudah lewat</span> : null}
+          </p>
+        </div>
+        <span className="row-price">{formatPrice(event.price)}</span>
+        <SaveButton id={event.id} title={event.title} past={past} />
+      </div>
+    </li>
+  );
+}
+
 export function AgendaList({ events }: { events: EventItem[] }) {
-  const today = useToday();
+  const now = useNow();
+  const upcoming = events.filter((event) => !isPast(event, now));
+  const past = events.filter((event) => isPast(event, now));
 
   return (
-    <ul className="agenda">
-      {events.map((event) => {
-        const past = event.date < today;
-        return (
-          <li key={event.id} className="agenda-item" data-past={past}>
-            <div className="row">
-              <span className="row-date">
-                <span className="row-day">{formatDayNumeral(event.date)}</span>
-                <span className="row-month">{formatMonthYear(event.date).split(" ")[0].slice(0, 3)}</span>
-              </span>
-              <div className="row-main">
-                <h3 className="row-title">
-                  <Link href={`/event/${event.id}`}>{event.title}</Link>
-                </h3>
-                <p className="row-meta">
-                  <span>{formatEventTime(event.time)}</span>
-                  <span>{shortPlace(event.location)}</span>
-                  <span>{formatCategory(event.category)}</span>
-                  {past ? <span className="row-past">Sudah lewat</span> : null}
-                </p>
-              </div>
-              <span className="row-price">{formatPrice(event.price)}</span>
-              <SaveButton id={event.id} title={event.title} past={past} />
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      {upcoming.length > 0 ? (
+        <ul className="agenda">
+          {upcoming.map((event) => (
+            <AgendaRow key={event.id} event={event} past={false} />
+          ))}
+        </ul>
+      ) : null}
+      {past.length > 0 ? (
+        <details className="past-fold" open={upcoming.length === 0}>
+          <summary className="past-fold-head">
+            <span>Sudah lewat ({past.length})</span>
+          </summary>
+          <ul className="agenda">
+            {past.map((event) => (
+              <AgendaRow key={event.id} event={event} past />
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </>
   );
 }

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { AgendaList, SaveButton } from "@/components/agenda-list";
 import { DateBlock, MonthGrid, TearStrip } from "@/components/sheet";
 import { useEventStore } from "@/lib/store";
-import { useMounted, useToday } from "@/lib/today";
+import { isPast, useMounted, useNow } from "@/lib/today";
 import type { EventItem } from "@/lib/seed";
 import {
   buildMonthCells,
@@ -25,19 +25,19 @@ type EventDetailViewProps = {
 };
 
 export function EventDetailView({ event, related }: EventDetailViewProps) {
-  const today = useToday();
+  const now = useNow();
   const allEvents = useEventStore((state) => state.events);
   const mounted = useMounted();
   const pageUrl = mounted ? `${window.location.origin}/event/${event.id}` : `/event/${event.id}`;
   const waLink = `https://wa.me/?text=${encodeURIComponent(buildWhatsAppShareText(event, pageUrl))}`;
-  const past = event.date < today;
+  const past = isPast(event, now);
   const { relatedList, sameKind } = useMemo(() => {
     const byId = new Map(allEvents.map((item) => [item.id, item]));
-    const kin = sortBySoonest(related.map((item) => byId.get(item.id) ?? item)).filter((item) => item.date >= today);
+    const kin = sortBySoonest(related.map((item) => byId.get(item.id) ?? item)).filter((item) => !isPast(item, now));
     if (kin.length > 0) return { relatedList: kin.slice(0, 3), sameKind: true };
-    const others = sortBySoonest(allEvents).filter((item) => item.id !== event.id && item.date >= today);
+    const others = sortBySoonest(allEvents).filter((item) => item.id !== event.id && !isPast(item, now));
     return { relatedList: others.slice(0, 3), sameKind: false };
-  }, [related, allEvents, today, event.id]);
+  }, [related, allEvents, now, event.id]);
 
   const year = Number(event.date.slice(0, 4));
   const monthNumber = Number(event.date.slice(5, 7));
@@ -70,7 +70,7 @@ export function EventDetailView({ event, related }: EventDetailViewProps) {
                 cells={cells}
                 byDate={byDate}
                 selected={event.date}
-                today={today}
+                today={now.slice(0, 10)}
                 label={`Kalender ${formatMonthYear(event.date)}`}
                 mini
               />
