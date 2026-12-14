@@ -2120,3 +2120,11 @@ body:has(.offline-page) .site-footer .wordmark {
     clip-path: inset(0 0 0 0);
   }
 }
+
+@media (min-width: 641px) {
+  .day[data-past="true"]::after {
+    inset: 8px auto auto 6px;
+    width: 52px;
+    height: 46px;
+  }
+}
