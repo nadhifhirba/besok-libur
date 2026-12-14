@@ -1783,8 +1783,8 @@ body {
 .offline-retry {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 48px; padding: 0 24px;
-  border: 2px solid currentColor; border-radius: 999px;
-  color: inherit; font-weight: 600; text-decoration: none;
+  border: 2px solid var(--color-ink); border-radius: 0;
+  background: var(--color-ink); color: var(--color-white); font-weight: 700; text-decoration: none;
 }
 .offline-retry:active { opacity: 0.7; }
 .offline-retry:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
@@ -1940,23 +1940,56 @@ body {
   margin-top: 20px;
 }
 
-.offline-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 28px;
+.wordmark {
+  gap: 10px;
 }
 
-.offline-mark {
-  width: 36px;
-  height: 36px;
+.wordmark-mark {
+  display: block;
+  flex: none;
+  width: 0.963em;
+  height: 0.963em;
 }
 
-.offline-word {
-  height: 28px;
-  width: auto;
+.day-ev[data-past="true"] {
+  border-left-color: #c2c2c2;
+}
+
+.day-ev[data-past="true"] .day-ev-time {
+  font-weight: 500;
+}
+
+body:has(.offline-page) .site-footer .wordmark {
+  display: none;
+}
+
+.day-ev[data-past="true"] .day-ev-time,
+.day-ev[data-past="true"] .day-ev-name {
+  color: var(--color-ink-3);
+}
+
+.saved-art {
+  display: none;
 }
 
 .leaf-body--saved[data-empty="true"] {
   grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1081px) {
+  .leaf-body--saved[data-empty="true"] {
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .saved-art {
+    display: block;
+  }
+
+  .saved-art img {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+  }
 }

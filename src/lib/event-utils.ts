@@ -98,7 +98,7 @@ export function shortTitle(title: string, max = 16) {
     if ([...kept, word].join(" ").length > max && kept.length > 0) break;
     kept.push(word);
   }
-  while (kept.length > 1 && trailingWords.has(kept[kept.length - 1].toLowerCase())) kept.pop();
+  while (kept.length > 1 && (trailingWords.has(kept[kept.length - 1].toLowerCase()) || kept[kept.length - 1].length < 3)) kept.pop();
   return kept.join(" ");
 }
 

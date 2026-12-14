@@ -83,7 +83,21 @@ export default function SavedPage() {
               {monthNames[monthNumber - 1]} {year}. Ketuk tanggal bertitik untuk membuka acaranya.
             </p>
           </div>
-          ) : null}
+          ) : (
+            <picture className="leaf-date saved-art">
+              <source media="(max-width: 1080px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/hero-800.webp"
+                srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
+                sizes="(min-width: 1081px) 400px, 1px"
+                width={1600}
+                height={900}
+                alt="Lembar kalender dengan tiga tanggal dihitamkan berderet dan sebuah koper di depannya."
+                decoding="async"
+              />
+            </picture>
+          )}
         </div>
       </article>
     </section>

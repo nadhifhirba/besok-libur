@@ -1,19 +1,13 @@
 import type { Metadata } from 'next';
 
-import { Mark, Wordmark } from '@/components/logo';
-
-export const metadata: Metadata = { title: 'Sedang offline · Tanggalan' };
+export const metadata: Metadata = { title: 'Sedang offline' };
 
 export default function OfflinePage() {
   return (
     <main className="offline-page">
-      <div className="offline-brand">
-        <Mark className="offline-mark" />
-        <Wordmark className="offline-word" title="Tanggalan" />
-      </div>
       <h1>Kamu sedang offline</h1>
       <p>
-        Tanggalan butuh sinyal untuk memuat data baru. Halaman yang sudah pernah kamu buka di ponsel ini masih bisa
+        Kalender ini butuh sinyal untuk memuat data baru. Halaman yang sudah pernah kamu buka di ponsel ini masih bisa
         dilihat.
       </p>
       {/* A plain anchor, not next/link: the retry must be a full navigation so the service worker tries the

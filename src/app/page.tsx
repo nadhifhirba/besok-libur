@@ -7,7 +7,7 @@ import { Mark } from "@/components/logo";
 import { AgendaList } from "@/components/agenda-list";
 import { MonthGrid, TearStrip } from "@/components/sheet";
 import { useEventStore } from "@/lib/store";
-import { useToday } from "@/lib/today";
+import { useNow, useToday } from "@/lib/today";
 import {
   addDays,
   daysBetween,
@@ -60,6 +60,7 @@ function monthLabelOf(key: string) {
 export default function HomePage() {
   const events = useEventStore((state) => state.events);
   const today = useToday();
+  const now = useNow();
   const [category, setCategory] = useState<EventCategory | "all">("all");
   const [pickedDate, setPickedDate] = useState<string | null>(null);
   const [monthPick, setMonthPick] = useState<string | null>(null);
@@ -184,7 +185,7 @@ export default function HomePage() {
           ) : null}
           {nextRed && nextRedRun ? (
             <div>
-              <dt>Libur nasional berikutnya</dt>
+              <dt>Tanggal merah berikutnya</dt>
               <dd>
                 <strong>{holidays[nextRed].name}</strong>, {formatLongDate(nextRed)}.{" "}
                 {daysBetween(today, nextRed) === 1 ? "Besok" : `${daysBetween(today, nextRed)}\u00a0hari\u00a0lagi`}
@@ -241,6 +242,7 @@ export default function HomePage() {
             byDate={byDate}
             selected={pickedDate}
             today={today}
+            now={now}
             label={`Kalender ${current.name} ${current.year}`}
             plan={plan}
             onSelect={pickDate}

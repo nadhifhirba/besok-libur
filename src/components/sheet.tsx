@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { EventItem } from "@/lib/seed";
 import { formatDayNumeral, formatEventTime, formatLongDate, formatWeekday, shortTitle } from "@/lib/event-utils";
 import { holidays, pasaran, weekdayIndex } from "@/lib/holidays";
+import { isPast } from "@/lib/today";
 
 type TearStripProps = { title: string; sub?: string; heading?: boolean; children?: ReactNode };
 
@@ -43,6 +44,7 @@ type MonthGridProps = {
   byDate: Map<string, EventItem[]>;
   selected: string | null;
   today: string;
+  now?: string;
   label: string;
   mini?: boolean;
   plan?: { start: string; end: string; leave: string[] } | null;
@@ -57,6 +59,7 @@ export function MonthGrid({
   byDate,
   selected,
   today,
+  now,
   label,
   mini = false,
   plan = null,
@@ -102,7 +105,7 @@ export function MonthGrid({
               {holiday ? <span className="day-note">{holiday.name}</span> : null}
               {leave ? <span className="day-note day-note--cuti">Ambil cuti</span> : null}
               {shown.map((event) => (
-                <span key={event.id} className="day-ev" title={event.title}>
+                <span key={event.id} className="day-ev" title={event.title} data-past={now ? isPast(event, now) : undefined}>
                   <span className="day-ev-time">{formatEventTime(event.time).replace(" WIB", "")}</span>
                   <span className="day-ev-name">{shortTitle(event.title)}</span>
                 </span>
