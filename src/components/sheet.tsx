@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 
 import type { EventItem } from "@/lib/seed";
@@ -6,13 +6,13 @@ import { formatDayNumeral, formatEventTime, formatLongDate, formatWeekday, short
 import { holidays, pasaran, weekdayIndex } from "@/lib/holidays";
 import { isPast } from "@/lib/today";
 
-type TearStripProps = { title: string; sub?: string; heading?: boolean; children?: ReactNode };
+type TearStripProps = { title: string; sub?: string; heading?: boolean; id?: string; children?: ReactNode };
 
-export function TearStrip({ title, sub, heading = true, children }: TearStripProps) {
+export function TearStrip({ title, sub, heading = true, id, children }: TearStripProps) {
   const Title = heading ? "h2" : "p";
   return (
     <div className="tear">
-      <Title className="tear-month">
+      <Title className="tear-month" id={id}>
         {title}
         {sub ? <span className="tear-year">{sub}</span> : null}
       </Title>
@@ -93,6 +93,8 @@ export function MonthGrid({
             "data-holiday": Boolean(holiday),
             "data-sunday": index7 === 0,
             "data-today": date === today,
+            "data-past": date < today,
+            style: date < today ? ({ "--i": index } as CSSProperties) : undefined,
             "data-selected": selected === date,
             "data-plan": inPlan ? (leave ? "cuti" : "libur") : undefined,
           };
@@ -107,14 +109,14 @@ export function MonthGrid({
               {shown.map((event) => (
                 <span key={event.id} className="day-ev" title={event.title} data-past={now ? isPast(event, now) : undefined}>
                   <span className="day-ev-time">{formatEventTime(event.time).replace(" WIB", "")}</span>
-                  <span className="day-ev-name">{shortTitle(event.title)}</span>
+                  <span className="day-ev-name">{shortTitle(event.title, 32)}</span>
                 </span>
               ))}
               {hidden > 0 ? <span className="day-more">+{hidden} acara</span> : null}
               {events.length > 0 ? (
                 <span className="day-dots" aria-hidden="true">
                   {events.slice(0, 3).map((event) => (
-                    <i key={event.id} />
+                    <i key={event.id} data-past={now ? isPast(event, now) : date < today} />
                   ))}
                 </span>
               ) : null}

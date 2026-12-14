@@ -146,6 +146,12 @@ export default function HomePage() {
     scrollIntoViewIfBelow("agenda-head");
   }
 
+  function goToDate(date: string) {
+    setMonthPick(date.slice(0, 7));
+    setPickedDate(date);
+    scrollIntoViewIfBelow("month-title");
+  }
+
   function showBridge(option: LeaveBridge) {
     if (plan && plan.leave.join() === option.leave.join()) {
       setPlan(null);
@@ -160,7 +166,10 @@ export default function HomePage() {
   function handleDigestSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setEmailTouched(true);
-    if (emailError) return;
+    if (emailError) {
+      document.getElementById("digest-email")?.focus();
+      return;
+    }
     window.localStorage.setItem("besok-libur-digest", emailTrim);
     setDigestNote("Email tersimpan di peramban ini. Pengiriman belum tersambung.");
     setEmail("");
@@ -194,6 +203,14 @@ export default function HomePage() {
             </div>
           ) : null}
         </dl>
+        {nextRed ? (
+          <p className="answer-go">
+            <button type="button" className="btn btn-go" onClick={() => goToDate(nextRed)}>
+              Lihat {holidays[nextRed].name} di kalender
+            </button>
+            <span>Ketuk tanggal mana pun untuk melihat acaranya.</span>
+          </p>
+        ) : null}
         <picture className="answer-art">
           <source media="(max-width: 1080px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
           <img
@@ -211,7 +228,7 @@ export default function HomePage() {
       </section>
 
       <section className="shell leaf" aria-labelledby="month-title">
-        <TearStrip title={current.name} sub={String(current.year)}>
+        <TearStrip id="month-title" title={current.name} sub={String(current.year)}>
           <div className="tear-nav">
             <button
               type="button"
@@ -236,19 +253,6 @@ export default function HomePage() {
           </div>
         </TearStrip>
 
-        <div className="leaf-grid" key={month}>
-          <MonthGrid
-            cells={cells}
-            byDate={byDate}
-            selected={pickedDate}
-            today={today}
-            now={now}
-            label={`Kalender ${current.name} ${current.year}`}
-            plan={plan}
-            onSelect={pickDate}
-          />
-        </div>
-
         <p className="day-brief" role="status" aria-live="polite">
           {plan && !pickedDate ? (
             <>
@@ -272,6 +276,20 @@ export default function HomePage() {
             </span>
           )}
         </p>
+
+        <div className="leaf-grid" key={month}>
+          <MonthGrid
+            cells={cells}
+            byDate={byDate}
+            selected={pickedDate}
+            today={today}
+            now={now}
+            label={`Kalender ${current.name} ${current.year}`}
+            plan={plan}
+            onSelect={pickDate}
+          />
+        </div>
+
       </section>
 
       <section className="shell section split" aria-labelledby="agenda-title">
@@ -419,7 +437,7 @@ export default function HomePage() {
               <button
                 type="submit"
                 className="btn btn-invert"
-                disabled={Boolean(emailError)}
+                data-ready={!emailError}
                 aria-describedby="digest-note"
               >
                 Langganan
@@ -433,10 +451,10 @@ export default function HomePage() {
               data-error={emailTouched && Boolean(emailError)}
             >
               {emailTouched && emailError
-                ? `${emailError} Langganan bisa ditekan setelah alamat email valid.`
+                ? emailError
                 : digestNote ||
                   (emailError
-                    ? "Langganan bisa ditekan setelah alamat email valid, contoh nama@email.com."
+                    ? "Tulis alamat email, lalu tekan Langganan."
                     : "Email valid. Tekan Langganan.")}
             </p>
           </form>

@@ -1993,3 +1993,130 @@ body:has(.offline-page) .site-footer .wordmark {
     mix-blend-mode: multiply;
   }
 }
+
+/* readable cells, past days, next action */
+.nav-link {
+  min-height: 48px;
+}
+
+.answer-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  color: var(--color-ink-3);
+}
+
+.btn-go {
+  background: var(--color-red);
+  border-color: var(--color-red);
+  white-space: normal;
+  text-align: left;
+  padding-block: 10px;
+}
+
+.btn-go:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+@media (min-width: 1081px) {
+  .answer {
+    grid-template-rows: auto auto auto;
+  }
+
+  .answer-go {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .answer-art {
+    grid-row: 1 / 4;
+  }
+
+  .day {
+    height: auto;
+    min-height: 172px;
+  }
+
+  .day-ev {
+    white-space: normal;
+    font-size: 0.9375rem;
+  }
+
+  .day-ev-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 640px) {
+  .answer-go span {
+    display: none;
+  }
+
+  .btn-go {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+.day[data-past="true"] {
+  background: var(--color-tint);
+}
+
+.day[data-past="true"] .day-num,
+.day[data-past="true"] .day-pas {
+  color: var(--color-ink-3);
+}
+
+.day[data-past="true"][data-holiday="true"] .day-num,
+.day[data-past="true"][data-sunday="true"] .day-num {
+  color: #c45a57;
+}
+
+.day[data-past="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    rgb(0 0 0 / 0.22) calc(50% - 1px),
+    rgb(0 0 0 / 0.22) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+
+.day-dots i[data-past="true"] {
+  background: #b5b5b5;
+}
+
+.band .btn-invert[data-ready="false"] {
+  background: transparent;
+  border-color: var(--color-white);
+  color: var(--color-white);
+}
+
+.band .btn-invert[data-ready="false"]:hover {
+  background: rgb(255 255 255 / 0.12);
+  border-color: var(--color-white);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .day[data-past="true"]::after {
+    clip-path: inset(0 100% 100% 0);
+    animation: cross-off 260ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 45ms + 320ms);
+  }
+}
+
+@keyframes cross-off {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
