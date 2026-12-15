@@ -15,7 +15,7 @@
   --color-green-deep: #145a37;
 
   --font-display: var(--font-dm-serif), "DM Serif Display", Georgia, serif;
-  --font-body: "Schibsted Grotesk Variable", "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
 
   --text-meta: 0.9375rem;
   --text-small: 1rem;
