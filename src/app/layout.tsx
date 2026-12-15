@@ -3,14 +3,19 @@ import { SwRegister } from '@/components/sw-register';
 import type { ReactNode } from "react";
 import Link from "next/link";
 import "@fontsource/dm-serif-display/400.css";
-import "@fontsource/schibsted-grotesk/400.css";
-import "@fontsource/schibsted-grotesk/500.css";
-import "@fontsource/schibsted-grotesk/700.css";
+import { Schibsted_Grotesk } from "next/font/google";
 
 import "./globals.css";
 import { Wordmark } from "@/components/logo";
 import SiteHeader from "@/components/site-header";
 import UndoBar from "@/components/undo-bar";
+
+const body = Schibsted_Grotesk({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "700"],
+  display: "swap",
+  variable: "--font-schibsted",
+});
 
 export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Tanggalan', statusBarStyle: 'default' },
@@ -36,7 +41,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="id">
+    <html lang="id" className={body.variable}>
       <body>
         <SwRegister />
         <a className="skip-link" href="#main">
