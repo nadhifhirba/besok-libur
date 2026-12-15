@@ -15,7 +15,7 @@
   --color-green-deep: #145a37;
 
   --font-display: var(--font-dm-serif), "DM Serif Display", Georgia, serif;
-  --font-body: var(--font-schibsted), "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter-tight), "Inter Tight", ui-sans-serif, system-ui, sans-serif;
 
   --text-meta: 0.9375rem;
   --text-small: 1rem;
@@ -660,6 +660,16 @@ button.day:hover {
   margin-top: auto;
 }
 
+.day-count {
+  display: none;
+  margin-top: auto;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--color-ink);
+}
+
 .day-dots i {
   width: 7px;
   height: 7px;
@@ -770,25 +780,6 @@ button.day:hover {
   flex-wrap: wrap;
   gap: 8px;
   padding: 20px 0;
-}
-
-@media (max-width: 640px) {
-  .filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin-right: calc(var(--gutter) * -1);
-    padding-right: 40px;
-    scrollbar-width: none;
-    mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
-  }
-
-  .filters::-webkit-scrollbar {
-    display: none;
-  }
-
-  .filter {
-    flex: none;
-  }
 }
 
 .filter {
@@ -1452,8 +1443,16 @@ button.day:hover {
     display: none;
   }
 
-  .day-dots {
-    display: flex;
+  .day-count {
+    display: block;
+  }
+
+  .day[data-past="true"] .day-count {
+    color: var(--color-ink-3);
+  }
+
+  .month[data-mini="true"] .day-count {
+    display: none;
   }
 
   .day-brief {
@@ -1725,39 +1724,7 @@ dd,
   background: var(--color-paper);
 }
 
-.filters-wrap {
-  position: relative;
-}
-
-.filters-more {
-  display: none;
-}
-
 @media (max-width: 640px) {
-  .filters-more {
-    position: absolute;
-    top: 50%;
-    right: calc(var(--gutter) * -1 + 4px);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    margin-top: -16px;
-    background: var(--color-ink);
-    color: var(--color-white);
-    pointer-events: none;
-    transition: opacity var(--dur-micro) ease;
-  }
-
-  .filters-wrap[data-end="true"] .filters-more {
-    opacity: 0;
-  }
-
-  .filters-wrap[data-end="true"] .filters {
-    mask-image: none;
-  }
-
   .pick-save .btn-save {
     width: 100%;
   }
@@ -1857,7 +1824,7 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 0.875rem;
+  font-size: var(--text-meta);
   line-height: 1.3;
 }
 

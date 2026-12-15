@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Mark } from "@/components/logo";
@@ -91,21 +91,6 @@ export default function HomePage() {
   );
   const monthPool = useMemo(() => pool.filter((event) => event.date.startsWith(month)), [pool, month]);
   const list = pickedDate ? pool.filter((event) => event.date === pickedDate) : monthPool;
-  const chipsRef = useRef<HTMLDivElement>(null);
-  const [chipsEnd, setChipsEnd] = useState(false);
-
-  function readChips() {
-    const node = chipsRef.current;
-    if (!node) return;
-    setChipsEnd(node.scrollWidth - node.clientWidth - node.scrollLeft < 8);
-  }
-
-  useEffect(() => {
-    readChips();
-    window.addEventListener("resize", readChips);
-    return () => window.removeEventListener("resize", readChips);
-  }, []);
-
   const byDate = useMemo(() => {
     const map = new Map<string, EventItem[]>();
     for (const event of monthPool) map.set(event.date, [...(map.get(event.date) ?? []), event]);
@@ -313,8 +298,7 @@ export default function HomePage() {
 
           </div>
 
-          <div className="filters-wrap" data-end={chipsEnd}>
-          <div className="filters" role="group" aria-label="Saring kategori" ref={chipsRef} onScroll={readChips}>
+          <div className="filters" role="group" aria-label="Saring kategori">
             {categoryPills.map((pill) => (
               <button
                 key={pill.key}
@@ -326,10 +310,6 @@ export default function HomePage() {
                 {pill.label}
               </button>
             ))}
-          </div>
-          <span className="filters-more" aria-hidden="true">
-            <ChevronRight size={18} />
-          </span>
           </div>
 
           {list.length > 0 ? (

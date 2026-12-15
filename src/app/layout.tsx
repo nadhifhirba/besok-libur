@@ -2,19 +2,25 @@ import type { Metadata, Viewport } from "next";
 import { SwRegister } from '@/components/sw-register';
 import type { ReactNode } from "react";
 import Link from "next/link";
-import "@fontsource/dm-serif-display/400.css";
-import { Schibsted_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 
 import "./globals.css";
 import { Wordmark } from "@/components/logo";
 import SiteHeader from "@/components/site-header";
 import UndoBar from "@/components/undo-bar";
 
-const body = Schibsted_Grotesk({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "700"],
+const display = localFont({
+  src: "./fonts/dm-serif-display.woff2",
+  weight: "400",
   display: "swap",
-  variable: "--font-schibsted",
+  variable: "--font-dm-serif",
+});
+
+const body = localFont({
+  src: "./fonts/inter-tight.woff2",
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-inter-tight",
 });
 
 export const metadata: Metadata = {
@@ -41,7 +47,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="id" className={body.variable}>
+    <html lang="id" className={`${display.variable} ${body.variable}`}>
       <body>
         <SwRegister />
         <a className="skip-link" href="#main">

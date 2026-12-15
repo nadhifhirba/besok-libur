@@ -114,6 +114,11 @@ export function MonthGrid({
               ))}
               {hidden > 0 ? <span className="day-more">+{hidden} acara</span> : null}
               {events.length > 0 ? (
+                <span className="day-count" aria-hidden="true">
+                  {events.length} acara
+                </span>
+              ) : null}
+              {events.length > 0 ? (
                 <span className="day-dots" aria-hidden="true">
                   {events.slice(0, 3).map((event) => (
                     <i key={event.id} data-past={now ? isPast(event, now) : date < today} />
