@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { Mark, Wordmark } from "@/components/logo";
+import { Lockup } from "@/components/logo";
 import { useEventStore } from "@/lib/store";
 import { useMounted } from "@/lib/today";
 
@@ -25,8 +25,7 @@ export default function SiteHeader() {
     <header className="site-header">
       <div className="shell site-header-inner">
         <Link href="/" className="wordmark" aria-label="Tanggalan, ke kalender">
-          <Mark className="wordmark-mark" />
-          <Wordmark className="wordmark-art" />
+          <Lockup className="wordmark-art" />
         </Link>
 
         <nav aria-label="Navigasi utama">

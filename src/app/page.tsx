@@ -214,11 +214,9 @@ export default function HomePage() {
         <picture className="answer-art">
           <source media="(max-width: 1080px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
           <img
-            src="/hero-1600.webp"
-            srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
-            sizes="(min-width: 1081px) 50vw, 1px"
-            width={1600}
-            height={900}
+            src="/art-trip.webp"
+            width={859}
+            height={751}
             alt="Lembar kalender dengan tiga tanggal dihitamkan berderet dan sebuah koper di depannya."
             loading="eager"
             fetchPriority="high"

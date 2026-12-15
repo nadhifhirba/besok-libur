@@ -3,9 +3,7 @@ import { SwRegister } from '@/components/sw-register';
 import type { ReactNode } from "react";
 import Link from "next/link";
 import "@fontsource/dm-serif-display/400.css";
-import "@fontsource/inter-tight/400.css";
-import "@fontsource/inter-tight/500.css";
-import "@fontsource/inter-tight/700.css";
+import "@fontsource-variable/schibsted-grotesk/wght.css";
 
 import "./globals.css";
 import { Wordmark } from "@/components/logo";
