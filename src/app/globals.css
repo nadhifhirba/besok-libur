@@ -1540,7 +1540,12 @@ button.day:hover {
 
 /* type tiers, figures and form states */
 
-body {
+.day-num,
+.row-day,
+.leaf-date,
+.reds-day,
+.tear-year,
+.notice-numeral {
   font-variant-numeric: tabular-nums;
 }
 
