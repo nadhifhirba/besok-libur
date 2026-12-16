@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Mark } from "@/components/logo";
 import { AgendaList } from "@/components/agenda-list";
+import { ChipRow } from "@/components/chip-row";
 import { MonthGrid, TearStrip } from "@/components/sheet";
 import { useEventStore } from "@/lib/store";
 import { useNow, useToday } from "@/lib/today";
@@ -298,7 +299,7 @@ export default function HomePage() {
 
           </div>
 
-          <div className="filters" role="group" aria-label="Saring kategori">
+          <ChipRow label="Saring kategori">
             {categoryPills.map((pill) => (
               <button
                 key={pill.key}
@@ -310,7 +311,7 @@ export default function HomePage() {
                 {pill.label}
               </button>
             ))}
-          </div>
+          </ChipRow>
 
           {list.length > 0 ? (
             <AgendaList events={list} />

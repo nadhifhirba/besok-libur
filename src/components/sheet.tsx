@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 
 import type { EventItem } from "@/lib/seed";
@@ -94,7 +94,6 @@ export function MonthGrid({
             "data-sunday": index7 === 0,
             "data-today": date === today,
             "data-past": date < today,
-            style: date < today ? ({ "--i": index } as CSSProperties) : undefined,
             "data-selected": selected === date,
             "data-plan": inPlan ? (leave ? "cuti" : "libur") : undefined,
           };
