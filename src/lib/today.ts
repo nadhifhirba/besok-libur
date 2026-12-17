@@ -1,11 +1,36 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { createContext, createElement, useContext, useSyncExternalStore, type ReactNode } from "react";
 
-const SERVER_TODAY = "2026-12-10";
+const ServerToday = createContext("");
+
+export function TodayProvider({ value, children }: { value: string; children: ReactNode }) {
+  return createElement(ServerToday.Provider, { value }, children);
+}
 
 function subscribe() {
   return () => {};
+}
+
+function msToJakartaMidnight() {
+  const wib = Date.now() + 7 * 3_600_000;
+  const day = 86_400_000;
+  return day - (wib % day) + 1_000;
+}
+
+function subscribeMidnight(onChange: () => void) {
+  let timer = window.setTimeout(function tick() {
+    onChange();
+    timer = window.setTimeout(tick, msToJakartaMidnight());
+  }, msToJakartaMidnight());
+  const onVisible = () => {
+    if (document.visibilityState === "visible") onChange();
+  };
+  document.addEventListener("visibilitychange", onVisible);
+  return () => {
+    window.clearTimeout(timer);
+    document.removeEventListener("visibilitychange", onVisible);
+  };
 }
 
 function subscribeMinute(onChange: () => void) {
@@ -37,12 +62,14 @@ function readNow() {
 }
 
 export function useToday() {
-  return useSyncExternalStore(subscribe, readToday, () => SERVER_TODAY);
+  const server = useContext(ServerToday);
+  return useSyncExternalStore(subscribeMidnight, readToday, () => (server ? server.slice(0, 10) : readToday()));
 }
 
 /** Jakarta "YYYY-MM-DD HH:MM", refreshed every half minute. */
 export function useNow() {
-  return useSyncExternalStore(subscribeMinute, readNow, () => `${SERVER_TODAY} 00:00`);
+  const server = useContext(ServerToday);
+  return useSyncExternalStore(subscribeMinute, readNow, () => server || readNow());
 }
 
 export function isPast(event: { date: string; time: string }, now: string) {

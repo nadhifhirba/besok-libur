@@ -6,6 +6,7 @@
   --color-tint: #f2f2f2;
   --color-tint-2: #e4e4e4;
   --color-weekend: #fbeceb;
+  --color-holiday: #f8cfcc;
   --color-ink: #111111;
   --color-ink-2: #3d3d3d;
   --color-ink-3: #595959;
@@ -574,7 +575,13 @@ button.day:hover {
 }
 
 .day[data-holiday="true"] {
+  background: var(--color-holiday);
   box-shadow: inset 0 4px 0 var(--color-red);
+}
+
+.day[data-holiday="true"] .day-num,
+.day[data-holiday="true"] .day-note {
+  color: var(--color-red-deep);
 }
 
 .day[data-today="true"] .day-num {
@@ -776,10 +783,6 @@ button.day:hover {
   font-weight: 500;
 }
 
-.filters-wrap {
-  position: relative;
-}
-
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -787,50 +790,13 @@ button.day:hover {
   padding: 20px 0;
 }
 
-.filters-more {
-  display: none;
-}
-
 @media (max-width: 640px) {
-  .filters-wrap {
-    margin-right: calc(var(--gutter) * -1);
-  }
-
   .filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-right: 64px;
-    scrollbar-width: none;
+    gap: 8px 6px;
   }
 
-  .filters::-webkit-scrollbar {
-    display: none;
-  }
-
-  .filter {
-    flex: none;
-  }
-
-  .filters-more {
-    position: absolute;
-    top: 20px;
-    right: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 44px;
-    border: 0;
-    border-left: 2px solid var(--color-ink);
-    background: var(--color-paper);
-    color: var(--color-ink);
-    cursor: pointer;
-    transition: opacity var(--dur-micro) ease;
-  }
-
-  .filters-wrap[data-end="true"] .filters-more {
-    opacity: 0;
-    pointer-events: none;
+  .filters .filter {
+    padding: 0 12px;
   }
 }
 
@@ -2082,7 +2048,7 @@ body:has(.offline-page) .site-footer .wordmark {
 
 .day[data-past="true"][data-holiday="true"] .day-num,
 .day[data-past="true"][data-sunday="true"] .day-num {
-  color: #e08a87;
+  color: #8c8c8c;
 }
 
 .day-dots i[data-past="true"] {
@@ -2101,3 +2067,8 @@ body:has(.offline-page) .site-footer .wordmark {
 }
 
 
+
+body:has(main > .band:last-child) .site-footer,
+body:has(main > :last-child > .band:last-child) .site-footer {
+  margin-top: 0;
+}

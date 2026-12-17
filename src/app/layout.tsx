@@ -3,6 +3,8 @@ import { SwRegister } from '@/components/sw-register';
 import type { ReactNode } from "react";
 import Link from "next/link";
 import localFont from "next/font/local";
+import { connection } from "next/server";
+import { TodayProvider } from "@/lib/today";
 
 import "./globals.css";
 import { Wordmark } from "@/components/logo";
@@ -45,7 +47,24 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+const jakartaParts = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Jakarta",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+function jakartaNow() {
+  const parts = Object.fromEntries(jakartaParts.formatToParts(new Date()).map((part) => [part.type, part.value]));
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
+}
+
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  await connection();
+  const now = jakartaNow();
   return (
     <html lang="id" className={`${display.variable} ${body.variable}`}>
       <body>
@@ -54,13 +73,15 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           Lewati ke konten utama
         </a>
 
-        <SiteHeader />
+        <TodayProvider value={now}>
+          <SiteHeader />
 
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
 
-        <UndoBar />
+          <UndoBar />
+        </TodayProvider>
 
         <footer className="site-footer">
           <div className="shell site-footer-inner">
