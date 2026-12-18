@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 import Link from "next/link";
 
-import { Mark } from "@/components/logo";
 import { AgendaList } from "@/components/agenda-list";
 import { MonthGrid, TearStrip } from "@/components/sheet";
 import { useEventStore } from "@/lib/store";
@@ -52,7 +51,6 @@ export default function SavedPage() {
               </div>
             ) : (
               <div className="empty-saved">
-                <Mark className="empty-mark" />
                 <p className="empty-note">
                   Tombol simpan ada di tiap baris agenda dan di halaman acara. Yang kamu simpan tetap ada di peramban ini,
                   jadi aman ditutup.

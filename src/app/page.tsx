@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { Mark } from "@/components/logo";
 import { AgendaList } from "@/components/agenda-list";
 import { ChipRow } from "@/components/chip-row";
 import { MonthGrid, TearStrip } from "@/components/sheet";
@@ -317,7 +316,6 @@ export default function HomePage() {
             <AgendaList events={list} />
           ) : (
             <div className="empty">
-              <Mark className="empty-mark" />
               <p>
                 Belum ada acara {category === "all" ? "" : `${formatCategory(category)} `}di{" "}
                 {pickedDate ? "tanggal yang dipilih" : `bulan ${current.name}`}. Coba tanggal lain atau tampilkan seluruh
